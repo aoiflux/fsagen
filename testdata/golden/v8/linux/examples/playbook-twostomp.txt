@@ -1,0 +1,21 @@
+# input-sha256 63c8adff833b9f51126b5065295ef56723f219ac36f90dac9868d0b55781a2a5
+d Users/
+d Users/user1/
+d Users/user1/AppData/
+d Users/user1/AppData/Local/
+d Users/user1/AppData/Local/Temp/
+f da641e27a489db39ac1608de514b6947a2902f0cc7344a7d0b8019b2d21d8b3e 18944 Users/user1/AppData/Local/Temp/cache-sync.exe
+f 68b9dd15825dbdfd6d9e0433fd85d4b3389ee1f43b16292e6b940f663f62e0b4 18944 Users/user1/AppData/Local/Temp/drop-a.exe
+d Users/user1/AppData/Roaming/
+d Users/user1/AppData/Roaming/VendorA/
+d Users/user1/AppData/Roaming/VendorA/Updater/
+f 2f654a22c1eae0bc6275c637b0601fcc56a979aa1e92823407a5a5ded2b42f43 39 Users/user1/AppData/Roaming/VendorA/Updater/updater.ini
+f 9dccd89814a6834250dfe7afd4d59d7e0010bcb02b539d7ec1ee381f7db9f911 18944 Users/user1/AppData/Roaming/VendorA/Updater/va-update.exe
+d Users/user1/Documents/
+d Users/user1/Documents/archive/
+f f051e9c14bba6ea9feca71c3f8ec96194fe5ef29f8dd7d9f5aa97086daabcb9d 2048 Users/user1/Documents/archive/q1-summary.txt
+d Users/user1/Documents/reports/
+f 7cdc31516d6cd97453c9bae6024b972318a9343b2ecbd913ac881347ff8eb616 3072 Users/user1/Documents/reports/weekly-2.txt
+f 699be34b3e29d1ca0a6d833b573c84d596cf5f2b4dd15b46418b096f5e82d97a 3072 Users/user1/Documents/reports/weekly-3.txt
+f 923ec5a54c8e3f8d207307ea448f71793141f20045e383064eb2aeb5c3b074fe 3072 Users/user1/Documents/reports/weekly-4.txt
+f adc0ae748ae5698b3c9767eedcc8fad1bf4dbee2bbbb65fad43f5649fa0cd4c0 3072 Users/user1/Documents/reports/weekly-5.txt

@@ -15,6 +15,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	_ "github.com/glebarez/go-sqlite" // reads the generated browser profiles back
 
@@ -340,6 +341,22 @@ var exampleChecks = map[string]func(t *testing.T, root string, fsys *sandbox.FS)
 			t.Errorf("the Run key does not name the dropper:\n%s", reg)
 		}
 		mustHaveStream(t, fsys, "users/user1/AppData/Local/Temp/wupdmgr32.exe", "Zone.Identifier", "ZoneId=3")
+	},
+	"playbook-twostomp": func(t *testing.T, root string, _ *sandbox.FS) {
+		const home = "Users/user1/AppData/"
+		mustNotExist(t, root, home+"Local/Temp/drop-b.exe", home+"Local/Temp/drop-c.exe", home+"Local/Temp/va-update.exe", "Users/user1/Documents/reports/q1-summary.txt")
+		// A rename keeps the stomped times: they move with the file.
+		stomped := time.Date(2025, 11, 4, 10, 12, 0, 0, time.UTC)
+		for _, p := range []string{home + "Local/Temp/drop-a.exe", home + "Local/Temp/cache-sync.exe", home + "Roaming/VendorA/Updater/va-update.exe"} {
+			info, err := os.Stat(filepath.Join(root, filepath.FromSlash(p)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !info.ModTime().Equal(stomped) {
+				t.Errorf("%s: modified %v, want the stomped %v", p, info.ModTime().UTC(), stomped)
+			}
+		}
+		mustExist(t, root, "Users/user1/Documents/archive/q1-summary.txt")
 	},
 	"playbook-windows-ads-motw": func(t *testing.T, _ string, fsys *sandbox.FS) {
 		mustHaveStream(t, fsys, "users/winuser/downloads/installer.exe", "Zone.Identifier", "HostUrl=")

@@ -677,6 +677,8 @@ Available templates: `email`, `log`, `script`, `doc`
 - `examples/playbook-macro-phish.yaml` - A macro-enabled invoice (`.docm`, its
   macro inert), a payload whose times are stomped with `timestomp`, a hard link
   hiding a second name for it, and an `.xlsx`
+- `examples/playbook-twostomp.yaml` - A `timestomp` followed by a rename and a
+  move, which on NTFS write the backdated times into `$FILE_NAME` as well
 - `examples/playbook-email-thread.yaml` - Four-message RFC 5322 thread as `.eml`
   and `.mbox`, with a generated PDF attachment
 - `examples/playbook-comprehensive-ransomware.yaml` - **Advanced**: Full

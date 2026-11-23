@@ -1,0 +1,163 @@
+# Two-step stomp: a timestomp, then a rename and a move.
+#
+# THE ATTACK
+# A tool lands at 09:20 as three copies, and each copy goes one step further
+# into hiding:
+#
+#   drop-a.exe      backdated to 2025-11-04 10:12:00 (timestomp)
+#   cache-sync.exe  backdated, then renamed (it was drop-b.exe)
+#   va-update.exe   backdated, renamed (it was drop-c.exe), then moved into
+#                   Vendor A's updater folder
+#
+# The timestomp writes $STANDARD_INFORMATION only. The rename and the move
+# launder it: renaming or moving a file on the same NTFS volume gives its name
+# a new $FILE_NAME attribute, written from $STANDARD_INFORMATION, so the
+# backdated times reach both clocks.
+#
+# THE INVESTIGATION
+# Build the evidence as an NTFS image:
+#
+#   fsagen --seed 42 --playbook examples/playbook-twostomp.yaml \
+#          --image twostomp.img --image-fs ntfs --image-size 64M \
+#          --image-time 2026-03-12T06:00:00Z
+#
+# Look at each tool three ways: its $STANDARD_INFORMATION and $FILE_NAME
+# times (istat, or any MFT parser), and the change journal,
+# $Extend\$UsnJrnl:$J (usnjls, or any journal parser). The usual check, $SI
+# created before $FN, catches one of the three tools. Find the other two.
+#
+# Hint: when two clocks agree, one may have copied the other's homework. The
+# volume also keeps a diary, and nobody thought to backdate it. Every page is
+# signed with a record number rather than a name, and a file that changes its
+# name keeps its number. Read the diary by number, not by name.
+#
+# The solution is at the end of this file.
+
+start: 2026-03-11T09:00:00Z
+subsecond_jitter: true
+
+actors:
+  - name: user1
+    base: Users/user1
+
+steps:
+  - actor: user1
+    offset: 0m
+    actions:
+      - action: create
+        path: AppData/Roaming/VendorA/Updater/updater.ini
+        content: "[update]\nchannel=stable\ninterval=86400\n"
+
+  - actor: user1
+    offset: 0m
+    every: 11m
+    repeat: 4
+    actions:
+      - action: create
+        path: Documents/reports/weekly-${SEQ}.txt
+        content_len: 3072
+
+  - actor: user1
+    offset: 5m
+    actions:
+      - action: create
+        path: Documents/reports/q1-summary.txt
+        content_len: 2048
+
+  # Three copies of the tool arrive (09:20).
+  - actor: user1
+    offset: 20m
+    actions:
+      - action: create
+        path: AppData/Local/Temp/drop-a.exe
+        mitre: [T1105]
+        content_len: 16384
+      - action: create
+        path: AppData/Local/Temp/drop-b.exe
+        mitre: [T1105]
+        content_len: 16384
+      - action: create
+        path: AppData/Local/Temp/drop-c.exe
+        mitre: [T1105]
+        content_len: 16384
+
+  # Step 1: backdate all three (09:21). SetFileTime writes
+  # $STANDARD_INFORMATION; $FILE_NAME keeps 09:20.
+  - actor: user1
+    offset: 21m
+    actions:
+      - action: timestomp
+        path: AppData/Local/Temp/drop-a.exe
+        mitre: [T1070.006]
+        atime: "2025-11-04T10:12:00Z"
+        mtime: "2025-11-04T10:12:00Z"
+        crtime: "2025-11-04T10:12:00Z"
+      - action: timestomp
+        path: AppData/Local/Temp/drop-b.exe
+        mitre: [T1070.006]
+        atime: "2025-11-04T10:12:00Z"
+        mtime: "2025-11-04T10:12:00Z"
+        crtime: "2025-11-04T10:12:00Z"
+      - action: timestomp
+        path: AppData/Local/Temp/drop-c.exe
+        mitre: [T1070.006]
+        atime: "2025-11-04T10:12:00Z"
+        mtime: "2025-11-04T10:12:00Z"
+        crtime: "2025-11-04T10:12:00Z"
+
+  # Step 2: rename two of them (09:30). Each new name gets a $FILE_NAME
+  # written from $STANDARD_INFORMATION.
+  - actor: user1
+    offset: 30m
+    actions:
+      - action: rename
+        path: AppData/Local/Temp/drop-b.exe
+        new_path: AppData/Local/Temp/cache-sync.exe
+        mitre: [T1036.005]
+      - action: rename
+        path: AppData/Local/Temp/drop-c.exe
+        new_path: AppData/Local/Temp/va-update.exe
+        mitre: [T1036.005]
+
+  # Step 3: move one into the vendor's folder (09:35).
+  - actor: user1
+    offset: 35m
+    actions:
+      - action: rename
+        path: AppData/Local/Temp/va-update.exe
+        new_path: AppData/Roaming/VendorA/Updater/va-update.exe
+        mitre: [T1036.005]
+
+  # Decoy: an ordinary move (09:40).
+  - actor: user1
+    offset: 40m
+    actions:
+      - action: rename
+        path: Documents/reports/q1-summary.txt
+        new_path: Documents/archive/q1-summary.txt
+
+# -- SOLUTION (spoilers) -----------------------------------------------------
+# - drop-a.exe: $STANDARD_INFORMATION says created 2025-11-04 10:12:00,
+#   $FILE_NAME says 2026-03-11 09:20. $SI before $FN gives it away.
+# - cache-sync.exe and va-update.exe: both clocks say created 2025-11-04
+#   10:12:00, so $SI before $FN finds nothing. A rename never changes the
+#   creation time; it moved only the "MFT changed" time of both attributes,
+#   to 09:30 for cache-sync.exe and 09:35 for va-update.exe.
+# - The journal, read by MFT record number: each of those two records has a
+#   FILE_CREATE at 09:20 under another name (drop-b.exe, drop-c.exe), a
+#   BASIC_INFO_CHANGE at 09:21 (the stomp), and RENAME_OLD_NAME and
+#   RENAME_NEW_NAME records at 09:30. va-update.exe has a second pair at
+#   09:35, whose parent directory changes (the move). The journal saw both
+#   files created in March 2026; they claim November 2025.
+# - Every scheduled time here carries a fraction of a second
+#   (subsecond_jitter). The stomped times sit on a whole second, and after
+#   the rename so do the $FILE_NAME times.
+# - Decoy: Documents/archive/q1-summary.txt was moved too. Both its clocks
+#   and the journal agree on 09:05: a move on its own is not a finding.
+#
+# Run live on Windows, NTFS writes $FILE_NAME itself from the wall clock,
+# while fsagen sets $STANDARD_INFORMATION to the scenario's times as each step
+# runs. Every file then shows $SI before $FN. What a live run shows about the
+# rename is whether cache-sync.exe's and va-update.exe's $FILE_NAME creation
+# times are 2025-11-04 10:12:00 (copied from $SI) or the time of the run.
+# Reading $FILE_NAME needs administrator rights.
