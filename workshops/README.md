@@ -16,8 +16,16 @@ Each file's header says what a learner should find and which items are decoys.
 
 Run these from the repository root. They need fsagen v0.4.0 or later, which
 added the malvertising history's redirect hops and its cookie jar, the
-timestomp image's third clock and the change journal. Any release at generator
-version 8 gives the same image bytes for the same command, on every platform.
+timestomp image's third clock and the change journal. Any build at generator
+version 10 (`fsagen --version` prints it) gives the same image bytes for the
+same command, on every platform.
+
+A generator-8 build (v0.4.0) plants the same evidence, but its images differ
+in a few bytes that no check below reads:
+- the process id each event log records for the process that logged an event;
+- the volume serial and format time in malvertising's prefetch file.
+From version 9 these come from the run's modelled host, so they agree with
+the rest of the image. Version 9 was never released.
 
 ```sh
 fsagen --seed 2902 --playbook workshops/timestomp.playbook.yaml \
@@ -42,6 +50,9 @@ Each run writes the following:
 - **A modelled bodyfile.**
 - **`<image>.fsagen/`:** the run's records. `answer-key.jsonl` holds every
   planted fact, with its ATT&CK technique where the playbook tags one.
+  `host.json` describes the machine: its name, its volumes and the system
+  processes that log events. It also lists each value an artefact took from
+  that machine.
 
 For a disk laid out as a Windows system disk, add `--partition gpt` and give
 it room (`--image-size 128M`): the NTFS volume is then the third of four

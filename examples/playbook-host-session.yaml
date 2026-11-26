@@ -1,0 +1,95 @@
+# One Windows machine, declared once: its name, an account, a console logon
+# and the programs that logon ran. The artefacts below name the logon and
+# the processes by id, and fsagen fills in what each one records from the
+# model: the 4624 its logon id and account SID, each 4688 the process ids,
+# the parent, the command line and the token, the prefetch file the run
+# count and run times, UserAssist the count and last run, the shortcut the
+# machine's NetBIOS name and the C: volume serial the prefetch file also
+# records. Every value they share is the same value. host.json, beside the
+# output, lists the model and each value an artefact took from it.
+#
+# The output is the machine's C: drive.
+start: "2026-03-11T09:00:00Z"
+
+host:
+  name: WS-0417
+  domain: CORP
+  dns_domain: corp.example
+  users:
+    - name: clerk
+  logons:
+    - id: console
+      user: clerk
+      type: interactive
+      start: 2m
+  processes:
+    # The clerk opens a download from Explorer, which starts cmd.exe.
+    - id: viewer
+      image: 'C:\Users\clerk\Downloads\InvoiceViewer.exe'
+      logon: console
+      start: 10m
+      exit: 25m
+    - id: shell
+      image: 'C:\Windows\System32\cmd.exe'
+      command_line: 'cmd.exe /c whoami /all'
+      parent: viewer
+      start: 11m
+      exit: 11m5s
+    # And opens it again later.
+    - id: viewer-again
+      image: 'C:\Users\clerk\Downloads\InvoiceViewer.exe'
+      logon: console
+      start: 30m
+
+actors:
+  - name: clerk
+    base: Users/clerk
+  - name: system
+    base: Windows
+
+steps:
+  - actor: clerk
+    offset: 8m
+    actions:
+      - action: create
+        path: Downloads/InvoiceViewer.exe
+        mitre: [T1204.002]
+
+  - actor: clerk
+    offset: 35m
+    actions:
+      - action: create
+        path: Desktop/InvoiceViewer.lnk
+        lnk:
+          target: 'C:\Users\clerk\Downloads\InvoiceViewer.exe'
+      - action: create
+        path: NTUSER.DAT
+        registry:
+          userassist:
+            - process: viewer-again
+              focus_count: 3
+              focus_time_ms: 95000
+
+  - actor: system
+    offset: 40m
+    actions:
+      - action: create
+        path: System32/winevt/Logs/Security.evtx
+        evtx:
+          events:
+            - event_id: 4624
+              logon: console
+            - event_id: 4688
+              process: viewer
+            - event_id: 4688
+              process: shell
+            - event_id: 4688
+              process: viewer-again
+      - action: create
+        path: Prefetch/INVOICEVIEWER.EXE-20897B09.pf
+        prefetch:
+          process: viewer-again
+      - action: create
+        path: Prefetch/CMD.EXE-0BD30981.pf
+        prefetch:
+          process: shell

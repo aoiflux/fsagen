@@ -233,7 +233,20 @@ type Outputs struct {
 	Ledger     string `json:"ledger_sha256,omitempty"`      // SHA-256 of ledger.jsonl
 	AnswerKey  string `json:"answer_key_sha256,omitempty"`  // SHA-256 of answer-key.jsonl
 	MitreLayer string `json:"mitre_layer_sha256,omitempty"` // SHA-256 of mitre-layer.json, when the run wrote one
+	Host       string `json:"host_sha256,omitempty"`        // SHA-256 of host.json
 	Image      string `json:"image_sha256,omitempty"`       // SHA-256 of the image file, for a run written into one
+	// Memory is the memory image's files, for a run that wrote one.
+	Memory *MemoryOutputs `json:"memory,omitempty"`
+}
+
+// MemoryOutputs are the SHA-256 digests of a memory image's files, each
+// empty when the run did not write it, and the build the image claims.
+type MemoryOutputs struct {
+	Build      uint32 `json:"build"`
+	Raw        string `json:"raw_sha256,omitempty"`
+	CrashDump  string `json:"crashdump_sha256,omitempty"`
+	Truth      string `json:"truth_sha256"`
+	Structures string `json:"structures_sha256"`
 }
 
 // New starts a run manifest.

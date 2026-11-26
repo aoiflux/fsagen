@@ -14,7 +14,9 @@ import (
 	"strings"
 
 	"github.com/aoiflux/fsagen/compile"
+	"github.com/aoiflux/fsagen/host"
 	"github.com/aoiflux/fsagen/libgen"
+	"github.com/aoiflux/fsagen/memory/winmem"
 	"github.com/aoiflux/fsagen/spec"
 )
 
@@ -46,6 +48,14 @@ func BuildManifestSchema() ([]byte, error) {
 			"variables": map[string]any{
 				"type":                 "object",
 				"additionalProperties": map[string]any{"type": "string"},
+			},
+			"host": map[string]any{
+				"$ref":        "#/$defs/HostSpec",
+				"description": "The machine the scenario happens on: its accounts, volumes, logons and processes, which artefacts refer to by id.",
+			},
+			"memory": map[string]any{
+				"$ref":        "#/$defs/MemorySpec",
+				"description": "A memory image of the host at the capture time, as a raw file and a full crash dump, with its truth.",
 			},
 			"operations": map[string]any{
 				"type":     "array",
@@ -121,6 +131,14 @@ func BuildPlaybookSchema() ([]byte, error) {
 				"type":                 "object",
 				"additionalProperties": map[string]any{"type": "string"},
 			},
+			"host": map[string]any{
+				"$ref":        "#/$defs/HostSpec",
+				"description": "The machine the scenario happens on: its accounts, volumes, logons and processes, which artefacts refer to by id.",
+			},
+			"memory": map[string]any{
+				"$ref":        "#/$defs/MemorySpec",
+				"description": "A memory image of the host at the capture time, as a raw file and a full crash dump, with its truth.",
+			},
 			"subsecond_jitter": map[string]any{
 				"type":        "boolean",
 				"description": "Add a seeded fraction of a second to every time derived from the schedule, never to an explicit one.",
@@ -149,6 +167,10 @@ func baseDefs() map[string]any {
 			"type":        "string",
 			"description": "Timestamp in RFC 3339 format, fractional seconds allowed",
 			"format":      "date-time",
+		},
+		"HostTime": map[string]any{
+			"type":        "string",
+			"description": "RFC 3339, or a duration from the start with day (d) and week (w) units, negative for before it: 25m, -2h.",
 		},
 		"OperationAction": map[string]any{
 			"type": "string",
@@ -326,7 +348,8 @@ func nestedDefs(defs map[string]any) {
 		prop("target_size", nonNegative()).
 		prop("target_attributes", map[string]any{"type": "array", "items": enumOf(libgen.LNKAttributes), "uniqueItems": true})
 
-	register(defs, "PrefetchSpec", spec.PrefetchSpec{}, "executable").
+	register(defs, "PrefetchSpec", spec.PrefetchSpec{}).
+		oneOf("executable", "process").
 		prop("executable", map[string]any{
 			"type":        "string",
 			"pattern":     `^[A-Za-z]:\\`,
@@ -395,7 +418,8 @@ func nestedDefs(defs map[string]any) {
 			"description": "Text for REG_SZ and REG_EXPAND_SZ, a number for REG_DWORD and REG_QWORD, hex bytes for REG_BINARY and REG_NONE.",
 		})
 	register(defs, "RegistryRun", spec.RegistryRun{}, "name", "command")
-	register(defs, "RegistryUserAssist", spec.RegistryUserAssist{}, "path").
+	register(defs, "RegistryUserAssist", spec.RegistryUserAssist{}).
+		oneOf("path", "process").
 		prop("run_count", nonNegative()).
 		prop("focus_count", nonNegative()).
 		prop("focus_time_ms", nonNegative()).
@@ -497,6 +521,56 @@ func nestedDefs(defs map[string]any) {
 
 	register(defs, "EditReplace", spec.EditReplace{}, "pattern").
 		prop("count", map[string]any{"type": "integer", "minimum": 0, "description": "0 means every match."})
+
+	hostDefs(defs)
+}
+
+// hostDefs registers the host block's schemas.
+func hostDefs(defs map[string]any) {
+	hostTime := map[string]any{"$ref": "#/$defs/HostTime"}
+	id := map[string]any{"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"}
+	register(defs, "HostSpec", spec.HostSpec{}).
+		prop("os", enumOf([]string{string(host.Windows), string(host.Linux)})).
+		prop("name", map[string]any{"type": "string", "pattern": "^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$"}).
+		prop("domain", map[string]any{"type": "string", "pattern": "^[A-Za-z0-9]([A-Za-z0-9-]{0,13}[A-Za-z0-9])?$"}).
+		prop("boot", hostTime)
+	register(defs, "HostUser", spec.HostUser{}, "name").
+		prop("uid", map[string]any{"type": "integer", "minimum": 1, "maximum": 4294967294}).
+		prop("home", map[string]any{"type": "string", "pattern": "^/"}).
+		prop("shell", map[string]any{"type": "string", "pattern": "^/"})
+	register(defs, "HostVolume", spec.HostVolume{}, "drive").
+		prop("drive", map[string]any{"type": "string", "pattern": "^[A-Za-z]:?$"}).
+		prop("created", hostTime)
+	register(defs, "HostLogon", spec.HostLogon{}, "id", "user", "start").
+		prop("id", id).
+		prop("type", enumOf(append(slices.Clone(host.WindowsLogonTypeNames), host.LinuxLogonTypeNames...))).
+		prop("start", hostTime).
+		prop("end", hostTime)
+	register(defs, "HostProcess", spec.HostProcess{}, "id", "image", "start").
+		prop("id", id).
+		prop("pid", map[string]any{"type": "integer", "minimum": 2}).
+		prop("start", hostTime).
+		prop("exit", hostTime).
+		prop("threads", map[string]any{"type": "integer", "minimum": 1, "maximum": host.MaxThreads}).
+		prop("environment", map[string]any{
+			"type":                 "object",
+			"propertyNames":        map[string]any{"pattern": "^[^=]+$"},
+			"additionalProperties": map[string]any{"type": "string"},
+		})
+	register(defs, "MemorySpec", spec.MemorySpec{}).
+		prop("build", map[string]any{"type": "integer", "enum": memoryBuilds()}).
+		prop("ram_mib", map[string]any{"type": "integer", "minimum": winmem.MinRAM >> 20, "maximum": winmem.MaxRAM >> 20, "multipleOf": 2}).
+		prop("capture", map[string]any{"$ref": "#/$defs/HostTime"}).
+		prop("containers", map[string]any{"type": "array", "items": enumOf(compile.MemoryContainers), "minItems": 1, "uniqueItems": true})
+}
+
+// memoryBuilds are the builds a memory image can claim.
+func memoryBuilds() []int {
+	var out []int
+	for _, b := range winmem.Builds() {
+		out = append(out, int(b))
+	}
+	return out
 }
 
 // def is one $defs entry under construction: the schema, and the properties map

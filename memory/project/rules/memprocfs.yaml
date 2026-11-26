@@ -1,0 +1,58 @@
+# MemProcFS through its Python API (process_list, module_list), dumped to
+# JSON by internal/conformance/testdata/memprocfs_dump.py. Evidence for each
+# rule is the M1 spike (internal/memspike/REPORT.md).
+reader: memprocfs
+containers: [raw, crashdump]
+kinds:
+  process:
+    key: [pid]
+    fields:
+      ppid: {shows: as-is}
+      name:
+        shows: stored-name
+        evidence: the process name is _EPROCESS.ImageFileName, cut to 14 characters as the kernel stores it.
+      session:
+        shows: token-session
+        evidence: the session is read from the process token's SessionId, so a process in no session shows 0; before the spike wrote tokens every process showed 0.
+      cmdline:
+        shows: as-is
+        when: user-space
+        evidence: read from the PEB's process parameters, which only a process with user space has.
+      kernel_path: {shows: as-is}
+      image_path:
+        shows: as-is
+        when: user-space
+        evidence: the user-mode path is the PEB's ImagePathName.
+  library:
+    key: [pid, base]
+    fields:
+      size: {shows: as-is}
+      path: {shows: as-is}
+  # Tier T1 (plan M3): the process maps of threads, VADs and handles. Evidence
+  # is the M3 battery on builds 14393 and 26100, with the kernel's PDB in
+  # MemProcFS's symbol folder (Symbols\ntkrnlmp.pdb\<GUID><age>\).
+  thread:
+    key: [pid, tid]
+    fields:
+      create_time: {shows: as-is}
+      object: {shows: as-is}
+      start_address: {shows: as-is}
+      win32_start_address: {shows: as-is}
+  region:
+    key: [pid, start]
+    fields:
+      end: {shows: as-is}
+      kind: {shows: as-is}
+      protection:
+        shows: never
+        evidence: the VAD map shows its own protection letters (p-rw--, ---wxc), not the PAGE_ constant.
+      path:
+        shows: never
+        evidence: OPEN - the VAD map's text stays empty for every image VAD of the generated image, though Volatility 3 and libvapour read each one's file through its control area and file object; MemProcFS's code that names an image VAD was not found in its source.
+  handle:
+    key: [pid, value]
+    fields:
+      type: {shows: as-is}
+      access: {shows: as-is}
+      object: {shows: as-is}
+      target_pid: {shows: as-is}

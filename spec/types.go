@@ -5,9 +5,13 @@ type Manifest struct {
 	// Start is the reference time for operations that give no mtime: what
 	// ${DATE} formats and what unpinned pdf and email dates default to.
 	// RFC3339, or "now" for a run that cannot be reproduced. Optional.
-	Start      string            `yaml:"start" json:"start"`
-	Variables  map[string]string `yaml:"variables" json:"variables"` // Variables for ${VAR:name} templating
-	Operations []Operation       `yaml:"operations" json:"operations"`
+	Start     string            `yaml:"start" json:"start"`
+	Variables map[string]string `yaml:"variables" json:"variables"` // Variables for ${VAR:name} templating
+	// Host is the machine the operations happen on; see HostSpec.
+	Host *HostSpec `yaml:"host" json:"host"`
+	// Memory asks for a memory image of the host; see MemorySpec.
+	Memory     *MemorySpec `yaml:"memory" json:"memory"`
+	Operations []Operation `yaml:"operations" json:"operations"`
 }
 
 // ActionName is what an operation does. It is a named type rather than a bare
@@ -295,8 +299,12 @@ type LnkSpec struct {
 // for the file is the program's name and the hash of its path,
 // CMD.EXE-D269B812.pf; a file named that way must match.
 type PrefetchSpec struct {
-	Executable string `yaml:"executable" json:"executable"` // the program's Windows path, C:\Windows\System32\cmd.exe; required
-	Version    string `yaml:"version" json:"version"`       // win11 (default) or win10
+	Executable string `yaml:"executable" json:"executable"` // the program's Windows path, C:\Windows\System32\cmd.exe; required unless process is given
+	// Process names a process of the host block. The program is its image,
+	// and the runs are every modelled process of that image that started by
+	// the time the file is written: their count and their start times.
+	Process string `yaml:"process" json:"process" render:"-"`
+	Version string `yaml:"version" json:"version"` // win11 (default) or win10
 	// Compressed says whether the file is MAM-compressed, as Windows 10 and
 	// 11 write it; default true.
 	Compressed *bool `yaml:"compressed" json:"compressed"`
@@ -378,6 +386,13 @@ type EvtxEvent struct {
 	ProcessID *int   `yaml:"process_id" json:"process_id"`
 	ThreadID  *int   `yaml:"thread_id" json:"thread_id"`
 	UserSID   string `yaml:"user_sid" json:"user_sid"` // the Security element's UserID, S-1-5-18; default none
+	// Process names a process of the host block, for a 4688: the event is
+	// its creation, and every value it records about the new process, its
+	// creator and their accounts comes from the model.
+	Process string `yaml:"process" json:"process" render:"-"`
+	// Logon names a logon of the host block, for a 4624 (the event is that
+	// logon) or a 1102 (the logon that cleared the log).
+	Logon string `yaml:"logon" json:"logon" render:"-"`
 	// Data are the event's data values by name. A built-in event takes the
 	// names Windows gives its data, each in its own type; any other event
 	// takes strings, written in name order.
@@ -426,7 +441,12 @@ type RegistryRun struct {
 // RegistryUserAssist is one program or shortcut a user started from
 // Explorer.
 type RegistryUserAssist struct {
-	Path        string `yaml:"path" json:"path"`                   // the program's or the shortcut's Windows path
+	Path string `yaml:"path" json:"path"` // the program's or the shortcut's Windows path
+	// Process names a process of the host block that Explorer started. The
+	// path is its image, and the run count and last run come from every
+	// modelled process of that image its account started from Explorer by
+	// the time the hive is written.
+	Process     string `yaml:"process" json:"process" render:"-"`
 	RunCount    int    `yaml:"run_count" json:"run_count"`         // default 1
 	FocusCount  int    `yaml:"focus_count" json:"focus_count"`     // times it had the focus
 	FocusTimeMs int    `yaml:"focus_time_ms" json:"focus_time_ms"` // how long it had the focus, in milliseconds
@@ -469,6 +489,9 @@ type UtmpRecord struct {
 	PID     int    `yaml:"pid" json:"pid"`         // the login process; default from the seed, and a logout's is its login's
 	Session int    `yaml:"session" json:"session"` // the session id
 	Time    string `yaml:"time" json:"time"`       // RFC3339; default the operation time
+	// Logon names a logon of the host block, for a login or a logout: the
+	// user, terminal, origin, process, session and time come from it.
+	Logon string `yaml:"logon" json:"logon" render:"-"`
 }
 
 // AuditdSpec describes a Linux audit log (audit.log) in auditd's raw format:
@@ -506,6 +529,13 @@ type AuditdEvent struct {
 	Terminal string `yaml:"terminal" json:"terminal"`
 	TTY      string `yaml:"tty" json:"tty"`
 	Success  *bool  `yaml:"success" json:"success"` // default true
+	// Process names a process of the host block, for an execve: who ran
+	// what, where, as whom and when come from the model.
+	Process string `yaml:"process" json:"process" render:"-"`
+	// Logon names a logon of the host block, for an auth, login or
+	// session_start: the account, the sshd process, the session and the
+	// origin come from it.
+	Logon string `yaml:"logon" json:"logon" render:"-"`
 }
 
 // SlackSpec is what fills a file's slack: the bytes between the end of its
@@ -696,9 +726,13 @@ type Playbook struct {
 	// SubsecondJitter adds a seeded fraction of a second to every time
 	// derived from the schedule (never to an explicit one), so a corpus does
 	// not have every timestamp on a whole second.
-	SubsecondJitter bool    `yaml:"subsecond_jitter" json:"subsecond_jitter"`
-	Actors          []Actor `yaml:"actors" json:"actors"`
-	Steps           []Step  `yaml:"steps" json:"steps"`
+	SubsecondJitter bool `yaml:"subsecond_jitter" json:"subsecond_jitter"`
+	// Host is the machine the scenario happens on; see HostSpec.
+	Host *HostSpec `yaml:"host" json:"host"`
+	// Memory asks for a memory image of the host; see MemorySpec.
+	Memory *MemorySpec `yaml:"memory" json:"memory"`
+	Actors []Actor     `yaml:"actors" json:"actors"`
+	Steps  []Step      `yaml:"steps" json:"steps"`
 }
 
 type Actor struct {

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -24,11 +25,16 @@ import (
 	"github.com/aoiflux/fsagen/attack"
 	"github.com/aoiflux/fsagen/compile"
 	"github.com/aoiflux/fsagen/constant"
+	"github.com/aoiflux/fsagen/host"
 	"github.com/aoiflux/fsagen/ledger"
 	libgenpkg "github.com/aoiflux/fsagen/libgen"
 	manifestpkg "github.com/aoiflux/fsagen/manifest"
+	"github.com/aoiflux/fsagen/memory/listing"
+	memtruth "github.com/aoiflux/fsagen/memory/truth"
+	"github.com/aoiflux/fsagen/memory/winmem"
 	"github.com/aoiflux/fsagen/model"
 	"github.com/aoiflux/fsagen/oracle"
+	"github.com/aoiflux/fsagen/prng"
 	"github.com/aoiflux/fsagen/render"
 	"github.com/aoiflux/fsagen/runinfo"
 	"github.com/aoiflux/fsagen/sandbox"
@@ -721,7 +727,78 @@ func runGeneration(c *config, fsys target.Target, prog *compile.Program, caps co
 	if g.err == nil && !c.bulkMode() {
 		g.err = writeLayer(metaDir, inputFile(c), c.seed, g.entries, rm)
 	}
+	if g.err == nil && !c.bulkMode() {
+		g.err = writeHost(metaDir, prog, g.entries, rm)
+	}
+	if g.err == nil && !c.bulkMode() && prog.Memory != nil {
+		g.err = writeMemory(metaDir, prog, c.seed, rm)
+	}
 	return g
+}
+
+// Memory image files, written beside the run's other records.
+const (
+	memoryRawFile  = "memory.raw"
+	memoryDumpFile = "memory.dmp"
+)
+
+// writeMemory writes the memory image the input asks for: each container,
+// then its truth and structure listing, with their digests in the run
+// manifest. The image has a random key of its own, so asking for one never
+// changes the bytes of anything else the run writes.
+func writeMemory(metaDir string, prog *compile.Program, seed int64, rm *runinfo.Manifest) error {
+	m := prog.Memory
+	img, err := winmem.Generate(prog.Host, winmem.Config{Build: m.Build, RAM: m.RAM, Capture: m.Capture,
+		Key: prng.Root(seed).Derive("memory")})
+	if err != nil {
+		return err
+	}
+	out := &runinfo.MemoryOutputs{Build: m.Build}
+	var containers []memtruth.Container
+	for _, kind := range m.Containers {
+		var buf bytes.Buffer
+		name, write, sum := memoryRawFile, img.WriteRaw, &out.Raw
+		if kind == memtruth.CrashDump {
+			name, write, sum = memoryDumpFile, img.WriteCrashDump, &out.CrashDump
+		}
+		if err := write(&buf); err != nil {
+			return fmt.Errorf("memory image %s: %w", name, err)
+		}
+		if *sum, err = runinfo.WriteRecord(metaDir, name, buf.Bytes()); err != nil {
+			return fmt.Errorf("write %s: %w", name, err)
+		}
+		containers = append(containers, memtruth.Container{Kind: kind, File: name, SHA256: *sum})
+	}
+	x, err := img.Truth(containers)
+	if err != nil {
+		return err
+	}
+	data, err := json.MarshalIndent(x, "", "  ")
+	if err != nil {
+		return err
+	}
+	if out.Truth, err = runinfo.WriteRecord(metaDir, memtruth.FileName, append(data, '\n')); err != nil {
+		return fmt.Errorf("write %s: %w", memtruth.FileName, err)
+	}
+	if data, err = json.MarshalIndent(img.Listing(), "", "  "); err != nil {
+		return err
+	}
+	if out.Structures, err = runinfo.WriteRecord(metaDir, listing.FileName, append(data, '\n')); err != nil {
+		return fmt.Errorf("write %s: %w", listing.FileName, err)
+	}
+	rm.Outputs.Memory = out
+	return nil
+}
+
+// writeHost records the host model and every value an artefact took from
+// it, for a checker to compare the artefacts against.
+func writeHost(metaDir string, prog *compile.Program, entries []ledger.Entry, rm *runinfo.Manifest) error {
+	sum, err := runinfo.WriteRecord(metaDir, host.FileName, manifestpkg.HostTruth(prog, entries).Bytes())
+	if err != nil {
+		return fmt.Errorf("write %s: %w", host.FileName, err)
+	}
+	rm.Outputs.Host = sum
+	return nil
 }
 
 // finishOutput settles the output's times, verifies them, and records its

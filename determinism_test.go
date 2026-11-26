@@ -17,7 +17,10 @@ import (
 	"github.com/aoiflux/fsagen/attack"
 	"github.com/aoiflux/fsagen/compile"
 	"github.com/aoiflux/fsagen/constant"
+	"github.com/aoiflux/fsagen/host"
 	"github.com/aoiflux/fsagen/ledger"
+	memlisting "github.com/aoiflux/fsagen/memory/listing"
+	memtruth "github.com/aoiflux/fsagen/memory/truth"
 	"github.com/aoiflux/fsagen/runinfo"
 	"github.com/aoiflux/fsagen/sandbox"
 )
@@ -92,7 +95,12 @@ func TestDeterminismHarness(t *testing.T) {
 
 			files := []string{runinfo.SumsFileName, runinfo.FileName}
 			if sc.name != "bulk" {
-				files = append(files, ledger.FileName, ledger.AnswerKeyFileName)
+				files = append(files, ledger.FileName, ledger.AnswerKeyFileName, host.FileName)
+				// The host's names and ids come from the seed, so another
+				// seed models another machine.
+				if bytes.Equal(sidecar(t, a, host.FileName), sidecar(t, c, host.FileName)) {
+					t.Errorf("%s is the same under another seed", host.FileName)
+				}
 				// A tagged scenario writes a Navigator layer (on Linux, ads
 				// and motw are skipped, so their tags leave none): whatever
 				// one run wrote, the other must have written too.
@@ -100,6 +108,15 @@ func TestDeterminismHarness(t *testing.T) {
 					files = append(files, attack.FileName)
 				} else if _, err := os.Stat(filepath.Join(b+".fsagen", attack.FileName)); err == nil {
 					t.Errorf("only one of two runs with the same seed wrote %s", attack.FileName)
+				}
+				// A memory image is the same under one seed (the run
+				// manifest holds its files' digests) and another seed lays
+				// out another machine.
+				if _, err := os.Stat(filepath.Join(a+".fsagen", memtruth.FileName)); err == nil {
+					files = append(files, memtruth.FileName, memlisting.FileName)
+					if bytes.Equal(sidecar(t, a, memtruth.FileName), sidecar(t, c, memtruth.FileName)) {
+						t.Errorf("%s is the same under another seed", memtruth.FileName)
+					}
 				}
 				ta, _ := os.ReadFile(filepath.Join(dir, "modelled.body"))
 				tb, _ := os.ReadFile(filepath.Join(elsewhere, "modelled.body"))
@@ -158,7 +175,7 @@ func TestSidecarRecords(t *testing.T) {
 		}
 	}
 	rm := readManifest(t, out+".fsagen")
-	if rm.Outputs == nil || rm.Outputs.SHA256SUMS != sha([]byte(sums)) || rm.Outputs.Files != 2 {
+	if rm.Outputs == nil || rm.Outputs.SHA256SUMS != sha([]byte(sums)) || rm.Outputs.Files != 2 || rm.Outputs.Host != sha(sidecar(t, out, host.FileName)) {
 		t.Errorf("outputs = %+v", rm.Outputs)
 	}
 	// N-9: deflated, JPEG and SQLite bytes come from the toolchain, so a

@@ -28,6 +28,7 @@ import (
 
 	"github.com/aoiflux/fsagen/compile"
 	"github.com/aoiflux/fsagen/email"
+	"github.com/aoiflux/fsagen/host"
 	"github.com/aoiflux/fsagen/ledger"
 	"github.com/aoiflux/fsagen/libgen"
 	"github.com/aoiflux/fsagen/model"
@@ -115,6 +116,8 @@ type Result struct {
 	Ledger []ledger.Entry
 	Model  *model.Tree
 	Caps   compile.Caps
+	// Host is host.json: the host model and the artefacts filled from it.
+	Host host.Truth
 }
 
 // Timeline is the modelled timeline of the run.
@@ -167,7 +170,7 @@ func Run(t target.Target, prog *compile.Program, skipUnsupported bool) (Result, 
 	}
 	ctx := ExecContext{FS: t, Sources: prog.Sources, Caps: caps}
 	entries, err := Execute(ctx, prog.Ops)
-	res := Result{Ledger: entries, Model: prog.Model, Caps: caps}
+	res := Result{Ledger: entries, Model: prog.Model, Caps: caps, Host: HostTruth(prog, entries)}
 	if err != nil {
 		return res, nil, err
 	}

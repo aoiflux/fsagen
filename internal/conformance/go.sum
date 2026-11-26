@@ -30,6 +30,8 @@ github.com/aoiflux/libntfs v0.3.5 h1:1Q/akURbjfH7A858W1voDOH9icLRxtWvXoz7jXVXpfE
 github.com/aoiflux/libntfs v0.3.5/go.mod h1:ZHljeAkUo/Da6I7JIbG2ucmHVR7xjTc+GilchGQFxrw=
 github.com/aoiflux/libtable v0.2.3 h1:eyeiok7qd6Aw4vnimURdREicyFhUkhwCE5Q/P0XmrOc=
 github.com/aoiflux/libtable v0.2.3/go.mod h1:6MlTCv0DnR06SBvi2XZbw1ZslEecNaFbWs8xXwYCVKI=
+github.com/aoiflux/libvapour v0.1.2 h1:UEfDFopmpwhuoAoW0XDqerfInPYLBbD+9wxO/WYM2bk=
+github.com/aoiflux/libvapour v0.1.2/go.mod h1:VoyM1cNTb5rRmWQd5SsoIAhhbNruIJbFWtijPKR+iZE=
 github.com/aoiflux/libvhdi v0.4.1 h1:DnD6sYt4JQoZ+LhJNo3NeyfIcteVLlZYGmErvrC4Idw=
 github.com/aoiflux/libvhdi v0.4.1/go.mod h1:HSs2J1rC1DZGKxflgX1kiTclJngciT37fb6HUYtFr/E=
 github.com/boombuler/barcode v1.0.0/go.mod h1:paBWMcWSl3LHKBqUq+rly7CNSldXjb2rDl3JlRe0mD8=

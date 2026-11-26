@@ -1,0 +1,18 @@
+# cdb (Debugging Tools for Windows) on the crash dump: "!process 0 0". It
+# opens crash dumps only. Evidence for each rule is the M1 spike
+# (internal/memspike/REPORT.md).
+reader: cdb
+containers: [crashdump]
+kinds:
+  process:
+    key: [pid]
+    fields:
+      ppid: {shows: as-is}
+      object: {shows: as-is}
+      dtb: {shows: as-is}
+      name:
+        shows: audit-name
+        evidence: cdb names a process by the file name of its audit image path (SeAuditProcessCreationInfo), in full; a process with none, such as System, shows the kernel's 14-character copy.
+      session:
+        shows: never
+        evidence: with the 26100 public symbols cdb prints "SessionId none" for every process; it does the same on a real 26100 capture with that PDB.

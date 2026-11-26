@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"database/sql"
 	"debug/pe"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"image/jpeg"
@@ -12,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -21,6 +23,7 @@ import (
 
 	"github.com/aoiflux/fsagen/compile"
 	"github.com/aoiflux/fsagen/constant"
+	"github.com/aoiflux/fsagen/host"
 	"github.com/aoiflux/fsagen/internal/testutil"
 	"github.com/aoiflux/fsagen/ledger"
 	manifestpkg "github.com/aoiflux/fsagen/manifest"
@@ -122,6 +125,16 @@ func TestDryRunGoldens(t *testing.T) {
 // exiting 0: deletions that take effect, logs with real line breaks, streams
 // on the files the scenario names, parseable mail.
 var exampleChecks = map[string]func(t *testing.T, root string, fsys *sandbox.FS){
+	// The host examples: every artefact they write takes values from the
+	// host, and host.json says so. The conformance suite reads the values
+	// back (TestHostCrossArtefact).
+	"playbook-host-session": func(t *testing.T, root string, _ *sandbox.FS) {
+		hostArtefacts(t, root, "Users/clerk/Desktop/InvoiceViewer.lnk", "Users/clerk/NTUSER.DAT",
+			"Windows/System32/winevt/Logs/Security.evtx", "Windows/Prefetch/INVOICEVIEWER.EXE-20897B09.pf", "Windows/Prefetch/CMD.EXE-0BD30981.pf")
+	},
+	"playbook-linux-ssh-session": func(t *testing.T, root string, _ *sandbox.FS) {
+		hostArtefacts(t, root, "var/log/wtmp", "var/log/audit/audit.log")
+	},
 	"manifest-basic": func(t *testing.T, root string, _ *sandbox.FS) {
 		mustExist(t, root, "media/videos/sample-renamed.mp4")
 		mustNotExist(t, root, "media/videos/sample.mp4", "docs/readme.txt")
@@ -441,6 +454,27 @@ func TestExamples(t *testing.T) {
 				check(t, root, fsys)
 			}
 		})
+	}
+}
+
+// hostArtefacts checks that host.json beside a run lists exactly these
+// artefacts, each with witnesses and the digest of the file as it is.
+func hostArtefacts(t *testing.T, root string, paths ...string) {
+	t.Helper()
+	var truth host.Truth
+	if err := json.Unmarshal(sidecar(t, root, host.FileName), &truth); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, a := range truth.Artefacts {
+		got = append(got, a.Path)
+		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(a.Path)))
+		if err != nil || sha(data) != a.SHA256 || len(a.Witnesses) == 0 {
+			t.Errorf("%s: %d witnesses, digest %s, file %s (%v)", a.Path, len(a.Witnesses), a.SHA256, sha(data), err)
+		}
+	}
+	if !slices.Equal(slices.Sorted(slices.Values(got)), slices.Sorted(slices.Values(paths))) {
+		t.Errorf("host.json lists %v, want %v", got, paths)
 	}
 }
 

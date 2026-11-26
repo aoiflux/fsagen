@@ -4,8 +4,9 @@
 //
 // It runs go vet, a line-ending-insensitive gofmt check, a go.mod tidiness
 // check, the tests (with the race detector where cgo is available; the
-// product itself never needs cgo), the conformance module that reads fsagen's
-// output with third-party parsers (vetted, tidy and tested the same way), and
+// product itself never needs cgo), the nested modules (the conformance suite
+// that reads fsagen's output with third-party parsers, and the kernel
+// profile tool; vetted, tidy and tested the same way), and
 // CGO_ENABLED=0 builds for windows, linux, darwin and freebsd on amd64 and
 // arm64. Setting GOOS/GOARCH for the
 // child builds is how cross-compiling works; fsagen itself reads no
@@ -56,12 +57,15 @@ func gate() int {
 	}
 	step(name, run(nil, "go", args...))
 
-	// The conformance suite is a module of its own, so its parsers never
-	// become fsagen's dependencies; "./..." above does not reach it.
-	conf := []string{"-C", conformanceDir}
-	step("conformance: go vet", run(nil, "go", append(conf, "vet", "./...")...))
-	step("conformance: go mod tidy", run(nil, "go", append(conf, "mod", "tidy", "-diff")...))
-	step("conformance: "+name, run(nil, "go", append(conf, args...)...))
+	// The conformance suite and the kernel profile tool are modules of
+	// their own, so their parsers never become fsagen's dependencies;
+	// "./..." above does not reach them.
+	for _, m := range nestedModules {
+		dir := []string{"-C", m.dir}
+		step(m.name+": go vet", run(nil, "go", append(dir, "vet", "./...")...))
+		step(m.name+": go mod tidy", run(nil, "go", append(dir, "mod", "tidy", "-diff")...))
+		step(m.name+": "+name, run(nil, "go", append(dir, args...)...))
+	}
 
 	tmp, err := os.MkdirTemp("", "fsagen-gate")
 	if err != nil {
@@ -132,9 +136,14 @@ func gofmtCheck() error {
 	return nil
 }
 
-// conformanceDir is the module that reads fsagen's output with third-party
-// parsers.
-const conformanceDir = "internal/conformance"
+// nestedModules are the modules inside the repository: the conformance
+// suite, which reads fsagen's output with third-party parsers, and
+// memprofile, which derives the memory generator's kernel profiles from
+// PDBs.
+var nestedModules = []struct{ name, dir string }{
+	{"conformance", "internal/conformance"},
+	{"memprofile", "tools/memprofile"},
+}
 
 // raceAvailable reports whether "go test -race" can build here.
 func raceAvailable() bool {

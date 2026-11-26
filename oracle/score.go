@@ -91,8 +91,9 @@ func (r Ratio) MarshalJSON() ([]byte, error) {
 	return []byte(r.String()), nil
 }
 
-// finish works out the ratios and puts the lists in a fixed order.
-func (c *Category) finish() {
+// Finish works out the ratios and puts the lists in a fixed order. A scorer
+// outside this package (the memory scorer) calls it once its counts are in.
+func (c *Category) Finish() {
 	c.Precision = Ratio{c.TP, c.TP + c.FP}
 	c.Recall = Ratio{c.TP, c.TP + c.FN}
 	c.F1 = Ratio{2 * c.TP, 2*c.TP + c.FP + c.FN}
@@ -224,7 +225,7 @@ func Score(x *Expected, rows []Row, opts Options) ([]*Category, PathReport, erro
 	s.scoreFileNames()
 	out := make([]*Category, len(CategoryNames))
 	for i, n := range CategoryNames {
-		s.cats[n].finish()
+		s.cats[n].Finish()
 		out[i] = s.cats[n]
 	}
 	return out, rep, nil

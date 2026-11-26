@@ -19,11 +19,13 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/aoiflux/fsagen/host"
 	"github.com/aoiflux/fsagen/model"
 	"github.com/aoiflux/fsagen/pathpolicy"
 	"github.com/aoiflux/fsagen/prng"
 	"github.com/aoiflux/fsagen/sandbox"
 	"github.com/aoiflux/fsagen/spec"
+	"go.yaml.in/yaml/v3"
 )
 
 // Mode is the kind of input file.
@@ -93,6 +95,9 @@ type Op struct {
 	// generates for it (random content, MIME boundaries, a vault salt) is
 	// drawn from a stream derived from it.
 	Rand prng.Key
+	// Witnesses are the values bindHost filled into the operation's blocks
+	// from the host model, for host.json.
+	Witnesses []host.Witness
 	// Random is the number of random characters to write as the content,
 	// when the operation gives no content of its own; zero means the content
 	// is exactly Content, which may be empty.
@@ -161,6 +166,11 @@ type Program struct {
 	Ops     []Op
 	Sources *sandbox.Sources
 	Model   *model.Tree
+	// Host is the machine the scenario happens on, which every artefact that
+	// refers to it was filled from.
+	Host *host.Host
+	// Memory is the memory image the input asks for, or nil.
+	Memory *Memory
 	// StartNow records an input that starts at the wall-clock time and so
 	// cannot be reproduced.
 	StartNow bool
@@ -198,30 +208,50 @@ func Load(mode Mode, file string, opts Options) (*Program, error) {
 	sum := sha256.Sum256(data)
 	prog := &Program{Mode: mode, File: file, SHA256: hex.EncodeToString(sum[:]), Sources: src}
 
+	var (
+		root  *yaml.Node
+		hs    *spec.HostSpec
+		ms    *spec.MemorySpec
+		start time.Time
+	)
 	switch mode {
 	case ModeManifest:
 		var m spec.Manifest
-		root, err := decodeFile(file, data, &m)
-		if err != nil {
+		if root, err = decodeFile(file, data, &m); err != nil {
 			return nil, err
 		}
-		if prog.Ops, prog.StartNow, err = compileManifest(file, root, &m, opts, src); err != nil {
+		if prog.Ops, start, prog.StartNow, err = compileManifest(file, root, &m, opts, src); err != nil {
 			return nil, err
 		}
+		hs, ms = m.Host, m.Memory
 	case ModePlaybook:
 		var pb spec.Playbook
-		root, err := decodeFile(file, data, &pb)
-		if err != nil {
+		if root, err = decodeFile(file, data, &pb); err != nil {
 			return nil, err
 		}
-		if prog.Ops, prog.StartNow, err = compilePlaybook(file, root, &pb, opts, src); err != nil {
+		if prog.Ops, start, prog.StartNow, err = compilePlaybook(file, root, &pb, opts, src); err != nil {
 			return nil, err
 		}
+		hs, ms = pb.Host, pb.Memory
 	default:
 		return nil, fmt.Errorf("unknown input mode %q", mode)
 	}
 
+	build, err := memoryBuild(file, root, ms)
+	if err != nil {
+		return nil, err
+	}
+	if prog.Host, err = loadHost(file, root, hs, start, prog.Ops, opts, build); err != nil {
+		return nil, err
+	}
+	if prog.Memory, err = loadMemory(file, root, ms, prog.Host, start, prog.Ops); err != nil {
+		return nil, err
+	}
 	var errs ErrorList
+	bindHost(prog.Ops, prog.Host, &errs)
+	if err := errs.err(); err != nil {
+		return nil, err
+	}
 	for i := range prog.Ops {
 		errs.add(checkValues(&prog.Ops[i], src))
 	}

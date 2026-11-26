@@ -1,0 +1,1406 @@
+{
+  "format": 1,
+  "build": 14393,
+  "pdb": {
+    "name": "ntkrnlmp.pdb",
+    "guid": "3DFC5F7228304C26859E55E481700385",
+    "age": 1
+  },
+  "source": "derived by tools/memprofile from ntkrnlmp.pdb 3DFC5F7228304C26859E55E4817003851: section header stream, type records, public symbols",
+  "sections": [
+    {
+      "name": ".text",
+      "virtual_size": 2328739,
+      "virtual_address": 4096,
+      "raw_size": 2329088,
+      "raw_pointer": 1536,
+      "characteristics": 1744830496
+    },
+    {
+      "name": "INITKDBG",
+      "virtual_size": 71465,
+      "virtual_address": 2334720,
+      "raw_size": 71680,
+      "raw_pointer": 2330624,
+      "characteristics": 1744830496
+    },
+    {
+      "name": "POOLCODE",
+      "virtual_size": 10275,
+      "virtual_address": 2408448,
+      "raw_size": 10752,
+      "raw_pointer": 2402304,
+      "characteristics": 1744830496
+    },
+    {
+      "name": ".rdata",
+      "virtual_size": 657720,
+      "virtual_address": 2420736,
+      "raw_size": 657920,
+      "raw_pointer": 2413056,
+      "characteristics": 1207959616
+    },
+    {
+      "name": ".data",
+      "virtual_size": 412960,
+      "virtual_address": 3080192,
+      "raw_size": 31744,
+      "raw_pointer": 3070976,
+      "characteristics": 3355443264
+    },
+    {
+      "name": ".pdata",
+      "virtual_size": 324912,
+      "virtual_address": 3493888,
+      "raw_size": 325120,
+      "raw_pointer": 3102720,
+      "characteristics": 1207959616
+    },
+    {
+      "name": ".gfids",
+      "virtual_size": 5504,
+      "virtual_address": 3821568,
+      "raw_size": 5632,
+      "raw_pointer": 3427840,
+      "characteristics": 1207959616
+    },
+    {
+      "name": "ALMOSTRO",
+      "virtual_size": 78224,
+      "virtual_address": 3829760,
+      "raw_size": 4608,
+      "raw_pointer": 3433472,
+      "characteristics": 3355443264
+    },
+    {
+      "name": "CACHEALI",
+      "virtual_size": 33088,
+      "virtual_address": 3911680,
+      "raw_size": 512,
+      "raw_pointer": 3438080,
+      "characteristics": 3355443264
+    },
+    {
+      "name": "PROTDATA",
+      "virtual_size": 1,
+      "virtual_address": 3948544,
+      "raw_size": 512,
+      "raw_pointer": 3438592,
+      "characteristics": 1207959616
+    },
+    {
+      "name": "PAGELK",
+      "virtual_size": 97876,
+      "virtual_address": 3952640,
+      "raw_size": 98304,
+      "raw_pointer": 3439104,
+      "characteristics": 1610612768
+    },
+    {
+      "name": "PAGE",
+      "virtual_size": 3229886,
+      "virtual_address": 4050944,
+      "raw_size": 3230208,
+      "raw_pointer": 3537408,
+      "characteristics": 1610612768
+    },
+    {
+      "name": "PAGEKD",
+      "virtual_size": 18889,
+      "virtual_address": 7282688,
+      "raw_size": 18944,
+      "raw_pointer": 6767616,
+      "characteristics": 1610612768
+    },
+    {
+      "name": "PAGEVRFY",
+      "virtual_size": 173345,
+      "virtual_address": 7303168,
+      "raw_size": 173568,
+      "raw_pointer": 6786560,
+      "characteristics": 1610612768
+    },
+    {
+      "name": "PAGEHDLS",
+      "virtual_size": 8645,
+      "virtual_address": 7479296,
+      "raw_size": 8704,
+      "raw_pointer": 6960128,
+      "characteristics": 1610612768
+    },
+    {
+      "name": "PAGEBGFX",
+      "virtual_size": 25318,
+      "virtual_address": 7491584,
+      "raw_size": 25600,
+      "raw_pointer": 6968832,
+      "characteristics": 1610612768
+    },
+    {
+      "name": "PAGEVRFB",
+      "virtual_size": 19584,
+      "virtual_address": 7520256,
+      "raw_size": 0,
+      "raw_pointer": 0,
+      "characteristics": 3221225600
+    },
+    {
+      "name": ".edata",
+      "virtual_size": 89547,
+      "virtual_address": 7540736,
+      "raw_size": 89600,
+      "raw_pointer": 6994432,
+      "characteristics": 1073741888
+    },
+    {
+      "name": "PAGEDATA",
+      "virtual_size": 67344,
+      "virtual_address": 7630848,
+      "raw_size": 3072,
+      "raw_pointer": 7084032,
+      "characteristics": 3221225536
+    },
+    {
+      "name": "PAGEVRFD",
+      "virtual_size": 31984,
+      "virtual_address": 7700480,
+      "raw_size": 32256,
+      "raw_pointer": 7087104,
+      "characteristics": 3221225536
+    },
+    {
+      "name": "INITDATA",
+      "virtual_size": 90980,
+      "virtual_address": 7733248,
+      "raw_size": 1024,
+      "raw_pointer": 7119360,
+      "characteristics": 3254779936
+    },
+    {
+      "name": "INIT",
+      "virtual_size": 436922,
+      "virtual_address": 7827456,
+      "raw_size": 437248,
+      "raw_pointer": 7120384,
+      "characteristics": 1644167200
+    },
+    {
+      "name": ".rsrc",
+      "virtual_size": 207416,
+      "virtual_address": 8265728,
+      "raw_size": 207872,
+      "raw_pointer": 7557632,
+      "characteristics": 1107296320
+    },
+    {
+      "name": ".reloc",
+      "virtual_size": 15020,
+      "virtual_address": 8474624,
+      "raw_size": 15360,
+      "raw_pointer": 7765504,
+      "characteristics": 1107296320
+    }
+  ],
+  "types": {
+    "_CONTROL_AREA": {
+      "size": 128,
+      "members": {
+        "FilePointer.Value": {
+          "offset": 64,
+          "width": 8
+        },
+        "ListHead": {
+          "offset": 8,
+          "width": 16
+        },
+        "NumberOfMappedViews": {
+          "offset": 40,
+          "width": 8
+        },
+        "NumberOfPfnReferences": {
+          "offset": 32,
+          "width": 8
+        },
+        "NumberOfSectionReferences": {
+          "offset": 24,
+          "width": 8
+        },
+        "NumberOfUserReferences": {
+          "offset": 48,
+          "width": 8
+        },
+        "Segment": {
+          "offset": 0,
+          "width": 8,
+          "pointer": true
+        },
+        "u.Flags.File": {
+          "offset": 56,
+          "width": 4,
+          "bit_pos": 7,
+          "bit_len": 1
+        },
+        "u.Flags.Image": {
+          "offset": 56,
+          "width": 4,
+          "bit_pos": 5,
+          "bit_len": 1
+        }
+      }
+    },
+    "_DBGKD_GET_VERSION64": {
+      "size": 40,
+      "members": {
+        "DebuggerDataList": {
+          "offset": 32,
+          "width": 8
+        },
+        "Flags": {
+          "offset": 6,
+          "width": 2
+        },
+        "KdSecondaryVersion": {
+          "offset": 5,
+          "width": 1
+        },
+        "KernBase": {
+          "offset": 16,
+          "width": 8
+        },
+        "MachineType": {
+          "offset": 8,
+          "width": 2
+        },
+        "MajorVersion": {
+          "offset": 0,
+          "width": 2
+        },
+        "MaxManipulate": {
+          "offset": 12,
+          "width": 1
+        },
+        "MaxPacketType": {
+          "offset": 10,
+          "width": 1
+        },
+        "MaxStateChange": {
+          "offset": 11,
+          "width": 1
+        },
+        "MinorVersion": {
+          "offset": 2,
+          "width": 2
+        },
+        "ProtocolVersion": {
+          "offset": 4,
+          "width": 1
+        },
+        "PsLoadedModuleList": {
+          "offset": 24,
+          "width": 8
+        }
+      }
+    },
+    "_EPROCESS": {
+      "size": 1968,
+      "members": {
+        "ActiveProcessLinks": {
+          "offset": 752,
+          "width": 16
+        },
+        "ActiveThreads": {
+          "offset": 1176,
+          "width": 4
+        },
+        "CreateTime": {
+          "offset": 776,
+          "width": 8
+        },
+        "ExitStatus": {
+          "offset": 1564,
+          "width": 4
+        },
+        "ExitTime": {
+          "offset": 1672,
+          "width": 8
+        },
+        "ImageFileName": {
+          "offset": 1104,
+          "width": 15
+        },
+        "ImageFilePointer": {
+          "offset": 1096,
+          "width": 8,
+          "pointer": true
+        },
+        "InheritedFromUniqueProcessId": {
+          "offset": 992,
+          "width": 8,
+          "pointer": true
+        },
+        "ObjectTable": {
+          "offset": 1048,
+          "width": 8,
+          "pointer": true
+        },
+        "Pcb.DirectoryTableBase": {
+          "offset": 40,
+          "width": 8
+        },
+        "Pcb.Header.Type": {
+          "offset": 0,
+          "width": 1
+        },
+        "Pcb.Header.WaitListHead": {
+          "offset": 8,
+          "width": 16
+        },
+        "Pcb.ProcessListEntry": {
+          "offset": 576,
+          "width": 16
+        },
+        "Pcb.ThreadListHead": {
+          "offset": 48,
+          "width": 16
+        },
+        "Peb": {
+          "offset": 1016,
+          "width": 8,
+          "pointer": true
+        },
+        "ProcessInSession": {
+          "offset": 772,
+          "width": 4,
+          "bit_pos": 16,
+          "bit_len": 1
+        },
+        "SeAuditProcessCreationInfo.ImageFileName": {
+          "offset": 1128,
+          "width": 8,
+          "pointer": true
+        },
+        "SectionBaseAddress": {
+          "offset": 960,
+          "width": 8,
+          "pointer": true
+        },
+        "SectionObject": {
+          "offset": 952,
+          "width": 8,
+          "pointer": true
+        },
+        "Session": {
+          "offset": 1024,
+          "width": 8,
+          "pointer": true
+        },
+        "SessionProcessLinks": {
+          "offset": 832,
+          "width": 16
+        },
+        "ThreadListHead": {
+          "offset": 1160,
+          "width": 16
+        },
+        "Token.Value": {
+          "offset": 856,
+          "width": 8
+        },
+        "UniqueProcessId": {
+          "offset": 744,
+          "width": 8,
+          "pointer": true
+        },
+        "VadCount": {
+          "offset": 1584,
+          "width": 8
+        },
+        "VadRoot.Root": {
+          "offset": 1568,
+          "width": 8,
+          "pointer": true
+        }
+      }
+    },
+    "_ETHREAD": {
+      "size": 2016,
+      "members": {
+        "Cid.UniqueProcess": {
+          "offset": 1584,
+          "width": 8,
+          "pointer": true
+        },
+        "Cid.UniqueThread": {
+          "offset": 1592,
+          "width": 8,
+          "pointer": true
+        },
+        "CreateTime": {
+          "offset": 1504,
+          "width": 8
+        },
+        "ExitTime": {
+          "offset": 1512,
+          "width": 8
+        },
+        "StartAddress": {
+          "offset": 1544,
+          "width": 8,
+          "pointer": true
+        },
+        "Tcb.ApcState.Process": {
+          "offset": 184,
+          "width": 8,
+          "pointer": true
+        },
+        "Tcb.Header.Type": {
+          "offset": 0,
+          "width": 1
+        },
+        "Tcb.Header.WaitListHead": {
+          "offset": 8,
+          "width": 16
+        },
+        "Tcb.InitialStack": {
+          "offset": 40,
+          "width": 8,
+          "pointer": true
+        },
+        "Tcb.KernelStack": {
+          "offset": 88,
+          "width": 8,
+          "pointer": true
+        },
+        "Tcb.Process": {
+          "offset": 544,
+          "width": 8,
+          "pointer": true
+        },
+        "Tcb.StackBase": {
+          "offset": 56,
+          "width": 8,
+          "pointer": true
+        },
+        "Tcb.StackLimit": {
+          "offset": 48,
+          "width": 8,
+          "pointer": true
+        },
+        "Tcb.State": {
+          "offset": 388,
+          "width": 1
+        },
+        "Tcb.Teb": {
+          "offset": 240,
+          "width": 8,
+          "pointer": true
+        },
+        "Tcb.ThreadListEntry": {
+          "offset": 760,
+          "width": 16
+        },
+        "Tcb.WaitReason": {
+          "offset": 643,
+          "width": 1
+        },
+        "ThreadListEntry": {
+          "offset": 1688,
+          "width": 16
+        },
+        "Win32StartAddress": {
+          "offset": 1672,
+          "width": 8,
+          "pointer": true
+        }
+      }
+    },
+    "_FILE_OBJECT": {
+      "size": 216,
+      "members": {
+        "DeviceObject": {
+          "offset": 8,
+          "width": 8,
+          "pointer": true
+        },
+        "FileName": {
+          "offset": 88,
+          "width": 16
+        },
+        "Flags": {
+          "offset": 80,
+          "width": 4
+        },
+        "SectionObjectPointer": {
+          "offset": 40,
+          "width": 8,
+          "pointer": true
+        },
+        "Size": {
+          "offset": 2,
+          "width": 2
+        },
+        "Type": {
+          "offset": 0,
+          "width": 2
+        }
+      }
+    },
+    "_HANDLE_TABLE": {
+      "size": 128,
+      "members": {
+        "HandleTableList": {
+          "offset": 24,
+          "width": 16
+        },
+        "NextHandleNeedingPool": {
+          "offset": 0,
+          "width": 4
+        },
+        "QuotaProcess": {
+          "offset": 16,
+          "width": 8,
+          "pointer": true
+        },
+        "TableCode": {
+          "offset": 8,
+          "width": 8
+        },
+        "UniqueProcessId": {
+          "offset": 40,
+          "width": 4
+        }
+      }
+    },
+    "_HANDLE_TABLE_ENTRY": {
+      "size": 16,
+      "members": {
+        "Attributes": {
+          "offset": 0,
+          "width": 8,
+          "bit_pos": 17,
+          "bit_len": 3
+        },
+        "GrantedAccessBits": {
+          "offset": 8,
+          "width": 4,
+          "bit_len": 25
+        },
+        "ObjectPointerBits": {
+          "offset": 0,
+          "width": 8,
+          "bit_pos": 20,
+          "bit_len": 44
+        },
+        "RefCnt": {
+          "offset": 0,
+          "width": 8,
+          "bit_pos": 1,
+          "bit_len": 16
+        },
+        "Unlocked": {
+          "offset": 0,
+          "width": 8,
+          "bit_len": 1
+        }
+      }
+    },
+    "_KLDR_DATA_TABLE_ENTRY": {
+      "size": 160,
+      "members": {
+        "BaseDllName": {
+          "offset": 88,
+          "width": 16
+        },
+        "DllBase": {
+          "offset": 48,
+          "width": 8,
+          "pointer": true
+        },
+        "EntryPoint": {
+          "offset": 56,
+          "width": 8,
+          "pointer": true
+        },
+        "FullDllName": {
+          "offset": 72,
+          "width": 16
+        },
+        "InLoadOrderLinks": {
+          "offset": 0,
+          "width": 16
+        },
+        "LoadCount": {
+          "offset": 108,
+          "width": 2
+        },
+        "SizeOfImage": {
+          "offset": 64,
+          "width": 4
+        },
+        "TimeDateStamp": {
+          "offset": 156,
+          "width": 4
+        }
+      }
+    },
+    "_KPCR": {
+      "size": 27264,
+      "members": {
+        "CurrentPrcb": {
+          "offset": 32,
+          "width": 8,
+          "pointer": true
+        },
+        "KdVersionBlock": {
+          "offset": 264,
+          "width": 8,
+          "pointer": true
+        },
+        "MajorVersion": {
+          "offset": 96,
+          "width": 2
+        },
+        "MinorVersion": {
+          "offset": 98,
+          "width": 2
+        },
+        "Prcb": {
+          "offset": 384,
+          "width": 26880
+        },
+        "Self": {
+          "offset": 24,
+          "width": 8,
+          "pointer": true
+        }
+      }
+    },
+    "_KPRCB": {
+      "size": 26880,
+      "members": {
+        "CurrentThread": {
+          "offset": 8,
+          "width": 8,
+          "pointer": true
+        },
+        "Number": {
+          "offset": 36,
+          "width": 4
+        }
+      }
+    },
+    "_KTHREAD": {
+      "size": 1504,
+      "members": {
+        "ApcState.Process": {
+          "offset": 184,
+          "width": 8,
+          "pointer": true
+        },
+        "InitialStack": {
+          "offset": 40,
+          "width": 8,
+          "pointer": true
+        },
+        "KernelStack": {
+          "offset": 88,
+          "width": 8,
+          "pointer": true
+        },
+        "State": {
+          "offset": 388,
+          "width": 1
+        },
+        "Teb": {
+          "offset": 240,
+          "width": 8,
+          "pointer": true
+        }
+      }
+    },
+    "_KUSER_SHARED_DATA": {
+      "size": 1800,
+      "members": {
+        "ActiveGroupCount": {
+          "offset": 964,
+          "width": 1
+        },
+        "ActiveProcessorCount": {
+          "offset": 960,
+          "width": 4
+        },
+        "ImageNumberHigh": {
+          "offset": 46,
+          "width": 2
+        },
+        "ImageNumberLow": {
+          "offset": 44,
+          "width": 2
+        },
+        "InterruptTime.High1Time": {
+          "offset": 12,
+          "width": 4
+        },
+        "InterruptTime.High2Time": {
+          "offset": 16,
+          "width": 4
+        },
+        "InterruptTime.LowPart": {
+          "offset": 8,
+          "width": 4
+        },
+        "NativeProcessorArchitecture": {
+          "offset": 618,
+          "width": 2
+        },
+        "NtBuildNumber": {
+          "offset": 608,
+          "width": 4
+        },
+        "NtMajorVersion": {
+          "offset": 620,
+          "width": 4
+        },
+        "NtMinorVersion": {
+          "offset": 624,
+          "width": 4
+        },
+        "NtProductType": {
+          "offset": 612,
+          "width": 4
+        },
+        "NtSystemRoot": {
+          "offset": 48,
+          "width": 520
+        },
+        "NumberOfPhysicalPages": {
+          "offset": 744,
+          "width": 4
+        },
+        "ProductTypeIsValid": {
+          "offset": 616,
+          "width": 1
+        },
+        "SystemTime.High1Time": {
+          "offset": 24,
+          "width": 4
+        },
+        "SystemTime.High2Time": {
+          "offset": 28,
+          "width": 4
+        },
+        "SystemTime.LowPart": {
+          "offset": 20,
+          "width": 4
+        },
+        "TickCountMultiplier": {
+          "offset": 4,
+          "width": 4
+        },
+        "TickCountQuad": {
+          "offset": 800,
+          "width": 8
+        }
+      }
+    },
+    "_LDR_DATA_TABLE_ENTRY": {
+      "size": 288,
+      "members": {
+        "BaseDllName": {
+          "offset": 88,
+          "width": 16
+        },
+        "DllBase": {
+          "offset": 48,
+          "width": 8,
+          "pointer": true
+        },
+        "EntryPoint": {
+          "offset": 56,
+          "width": 8,
+          "pointer": true
+        },
+        "FullDllName": {
+          "offset": 72,
+          "width": 16
+        },
+        "InInitializationOrderLinks": {
+          "offset": 32,
+          "width": 16
+        },
+        "InLoadOrderLinks": {
+          "offset": 0,
+          "width": 16
+        },
+        "InMemoryOrderLinks": {
+          "offset": 16,
+          "width": 16
+        },
+        "LoadTime": {
+          "offset": 256,
+          "width": 8
+        },
+        "ObsoleteLoadCount": {
+          "offset": 108,
+          "width": 2
+        },
+        "SizeOfImage": {
+          "offset": 64,
+          "width": 4
+        },
+        "TimeDateStamp": {
+          "offset": 128,
+          "width": 4
+        }
+      }
+    },
+    "_MMVAD": {
+      "size": 136,
+      "members": {
+        "Core": {
+          "offset": 0,
+          "width": 64
+        },
+        "FileObject": {
+          "offset": 128,
+          "width": 8,
+          "pointer": true
+        },
+        "FirstPrototypePte": {
+          "offset": 80,
+          "width": 8,
+          "pointer": true
+        },
+        "LastContiguousPte": {
+          "offset": 88,
+          "width": 8,
+          "pointer": true
+        },
+        "Subsection": {
+          "offset": 72,
+          "width": 8,
+          "pointer": true
+        },
+        "VadsProcess": {
+          "offset": 112,
+          "width": 8,
+          "pointer": true
+        },
+        "ViewLinks": {
+          "offset": 96,
+          "width": 16
+        }
+      }
+    },
+    "_MMVAD_SHORT": {
+      "size": 64,
+      "members": {
+        "EndingVpn": {
+          "offset": 28,
+          "width": 4
+        },
+        "EndingVpnHigh": {
+          "offset": 33,
+          "width": 1
+        },
+        "StartingVpn": {
+          "offset": 24,
+          "width": 4
+        },
+        "StartingVpnHigh": {
+          "offset": 32,
+          "width": 1
+        },
+        "VadNode": {
+          "offset": 0,
+          "width": 24
+        },
+        "u.VadFlags.PrivateMemory": {
+          "offset": 48,
+          "width": 4,
+          "bit_pos": 15,
+          "bit_len": 1
+        },
+        "u.VadFlags.Protection": {
+          "offset": 48,
+          "width": 4,
+          "bit_pos": 3,
+          "bit_len": 5
+        },
+        "u.VadFlags.VadType": {
+          "offset": 48,
+          "width": 4,
+          "bit_len": 3
+        }
+      }
+    },
+    "_MM_SESSION_SPACE": {
+      "size": 16384,
+      "members": {
+        "ProcessList": {
+          "offset": 16,
+          "width": 16
+        },
+        "SessionId": {
+          "offset": 8,
+          "width": 4
+        }
+      }
+    },
+    "_OBJECT_HEADER": {
+      "size": 56,
+      "members": {
+        "Body": {
+          "offset": 48,
+          "width": 8
+        },
+        "HandleCount": {
+          "offset": 8,
+          "width": 8
+        },
+        "InfoMask": {
+          "offset": 26,
+          "width": 1
+        },
+        "PointerCount": {
+          "offset": 0,
+          "width": 8
+        },
+        "TypeIndex": {
+          "offset": 24,
+          "width": 1
+        }
+      }
+    },
+    "_OBJECT_HEADER_AUDIT_INFO": {
+      "size": 16
+    },
+    "_OBJECT_HEADER_CREATOR_INFO": {
+      "size": 32
+    },
+    "_OBJECT_HEADER_EXTENDED_INFO": {
+      "size": 16
+    },
+    "_OBJECT_HEADER_HANDLE_INFO": {
+      "size": 16
+    },
+    "_OBJECT_HEADER_NAME_INFO": {
+      "size": 32,
+      "members": {
+        "Directory": {
+          "offset": 0,
+          "width": 8,
+          "pointer": true
+        },
+        "Name": {
+          "offset": 8,
+          "width": 16
+        }
+      }
+    },
+    "_OBJECT_HEADER_PADDING_INFO": {
+      "size": 4
+    },
+    "_OBJECT_HEADER_PROCESS_INFO": {
+      "size": 16
+    },
+    "_OBJECT_HEADER_QUOTA_INFO": {
+      "size": 32
+    },
+    "_OBJECT_TYPE": {
+      "size": 216,
+      "members": {
+        "Index": {
+          "offset": 40,
+          "width": 1
+        },
+        "Key": {
+          "offset": 192,
+          "width": 4
+        },
+        "Name": {
+          "offset": 16,
+          "width": 16
+        },
+        "TotalNumberOfHandles": {
+          "offset": 48,
+          "width": 4
+        },
+        "TotalNumberOfObjects": {
+          "offset": 44,
+          "width": 4
+        },
+        "TypeList": {
+          "offset": 0,
+          "width": 16
+        }
+      }
+    },
+    "_PEB": {
+      "size": 1952,
+      "members": {
+        "ImageBaseAddress": {
+          "offset": 16,
+          "width": 8,
+          "pointer": true
+        },
+        "ImageSubsystem": {
+          "offset": 296,
+          "width": 4
+        },
+        "ImageSubsystemMajorVersion": {
+          "offset": 300,
+          "width": 4
+        },
+        "Ldr": {
+          "offset": 24,
+          "width": 8,
+          "pointer": true
+        },
+        "NumberOfProcessors": {
+          "offset": 184,
+          "width": 4
+        },
+        "OSBuildNumber": {
+          "offset": 288,
+          "width": 2
+        },
+        "OSMajorVersion": {
+          "offset": 280,
+          "width": 4
+        },
+        "OSMinorVersion": {
+          "offset": 284,
+          "width": 4
+        },
+        "OSPlatformId": {
+          "offset": 292,
+          "width": 4
+        },
+        "ProcessHeap": {
+          "offset": 48,
+          "width": 8,
+          "pointer": true
+        },
+        "ProcessParameters": {
+          "offset": 32,
+          "width": 8,
+          "pointer": true
+        },
+        "SessionId": {
+          "offset": 704,
+          "width": 4
+        }
+      }
+    },
+    "_PEB_LDR_DATA": {
+      "size": 88,
+      "members": {
+        "InInitializationOrderModuleList": {
+          "offset": 48,
+          "width": 16
+        },
+        "InLoadOrderModuleList": {
+          "offset": 16,
+          "width": 16
+        },
+        "InMemoryOrderModuleList": {
+          "offset": 32,
+          "width": 16
+        },
+        "Initialized": {
+          "offset": 4,
+          "width": 1
+        },
+        "Length": {
+          "offset": 0,
+          "width": 4
+        }
+      }
+    },
+    "_POOL_HEADER": {
+      "size": 16,
+      "members": {
+        "BlockSize": {
+          "offset": 2,
+          "width": 2,
+          "bit_len": 8
+        },
+        "PoolIndex": {
+          "offset": 0,
+          "width": 2,
+          "bit_pos": 8,
+          "bit_len": 8
+        },
+        "PoolTag": {
+          "offset": 4,
+          "width": 4
+        },
+        "PoolType": {
+          "offset": 2,
+          "width": 2,
+          "bit_pos": 8,
+          "bit_len": 8
+        },
+        "PreviousSize": {
+          "offset": 0,
+          "width": 2,
+          "bit_len": 8
+        }
+      }
+    },
+    "_RTL_BALANCED_NODE": {
+      "size": 24,
+      "members": {
+        "Left": {
+          "offset": 0,
+          "width": 8,
+          "pointer": true
+        },
+        "ParentValue": {
+          "offset": 16,
+          "width": 8
+        },
+        "Right": {
+          "offset": 8,
+          "width": 8,
+          "pointer": true
+        }
+      }
+    },
+    "_RTL_USER_PROCESS_PARAMETERS": {
+      "size": 1040,
+      "members": {
+        "CommandLine": {
+          "offset": 112,
+          "width": 16
+        },
+        "CurrentDirectory.DosPath": {
+          "offset": 56,
+          "width": 16
+        },
+        "CurrentDirectory.Handle": {
+          "offset": 72,
+          "width": 8,
+          "pointer": true
+        },
+        "DllPath": {
+          "offset": 80,
+          "width": 16
+        },
+        "Environment": {
+          "offset": 128,
+          "width": 8,
+          "pointer": true
+        },
+        "EnvironmentSize": {
+          "offset": 1008,
+          "width": 8
+        },
+        "Flags": {
+          "offset": 8,
+          "width": 4
+        },
+        "ImagePathName": {
+          "offset": 96,
+          "width": 16
+        },
+        "Length": {
+          "offset": 4,
+          "width": 4
+        },
+        "MaximumLength": {
+          "offset": 0,
+          "width": 4
+        },
+        "WindowTitle": {
+          "offset": 176,
+          "width": 16
+        }
+      }
+    },
+    "_SECTION_OBJECT_POINTERS": {
+      "size": 24,
+      "members": {
+        "DataSectionObject": {
+          "offset": 0,
+          "width": 8,
+          "pointer": true
+        },
+        "ImageSectionObject": {
+          "offset": 16,
+          "width": 8,
+          "pointer": true
+        },
+        "SharedCacheMap": {
+          "offset": 8,
+          "width": 8,
+          "pointer": true
+        }
+      }
+    },
+    "_SEGMENT": {
+      "size": 72,
+      "members": {
+        "ControlArea": {
+          "offset": 0,
+          "width": 8,
+          "pointer": true
+        },
+        "SizeOfSegment": {
+          "offset": 24,
+          "width": 8
+        },
+        "TotalNumberOfPtes": {
+          "offset": 8,
+          "width": 4
+        }
+      }
+    },
+    "_SID_AND_ATTRIBUTES": {
+      "size": 16,
+      "members": {
+        "Attributes": {
+          "offset": 8,
+          "width": 4
+        },
+        "Sid": {
+          "offset": 0,
+          "width": 8,
+          "pointer": true
+        }
+      }
+    },
+    "_SUBSECTION": {
+      "size": 56,
+      "members": {
+        "ControlArea": {
+          "offset": 0,
+          "width": 8,
+          "pointer": true
+        },
+        "NextSubsection": {
+          "offset": 16,
+          "width": 8,
+          "pointer": true
+        },
+        "PtesInSubsection": {
+          "offset": 44,
+          "width": 4
+        },
+        "SubsectionBase": {
+          "offset": 8,
+          "width": 8,
+          "pointer": true
+        }
+      }
+    },
+    "_TEB": {
+      "size": 6200,
+      "members": {
+        "ClientId.UniqueProcess": {
+          "offset": 64,
+          "width": 8,
+          "pointer": true
+        },
+        "ClientId.UniqueThread": {
+          "offset": 72,
+          "width": 8,
+          "pointer": true
+        },
+        "NtTib.Self": {
+          "offset": 48,
+          "width": 8,
+          "pointer": true
+        },
+        "NtTib.StackBase": {
+          "offset": 8,
+          "width": 8,
+          "pointer": true
+        },
+        "NtTib.StackLimit": {
+          "offset": 16,
+          "width": 8,
+          "pointer": true
+        },
+        "ProcessEnvironmentBlock": {
+          "offset": 96,
+          "width": 8,
+          "pointer": true
+        }
+      }
+    },
+    "_TOKEN": {
+      "size": 1168,
+      "members": {
+        "SessionId": {
+          "offset": 120,
+          "width": 4
+        },
+        "TokenType": {
+          "offset": 192,
+          "width": 4
+        },
+        "UserAndGroupCount": {
+          "offset": 124,
+          "width": 4
+        },
+        "UserAndGroups": {
+          "offset": 152,
+          "width": 8,
+          "pointer": true
+        }
+      }
+    },
+    "_UNICODE_STRING": {
+      "size": 16,
+      "members": {
+        "Buffer": {
+          "offset": 8,
+          "width": 8,
+          "pointer": true
+        },
+        "Length": {
+          "offset": 0,
+          "width": 2
+        },
+        "MaximumLength": {
+          "offset": 2,
+          "width": 2
+        }
+      }
+    }
+  },
+  "symbols": {
+    "CmNtCSDVersion": 3281352,
+    "IoFileObjectType": 3834432,
+    "KdDebuggerDataBlock": 3081472,
+    "KdVersionBlock": 3091704,
+    "KdpDataBlockEncoded": 3408136,
+    "KdpDebuggerDataListHead": 3245344,
+    "KeBootTime": 3834904,
+    "KeBugCheckEx": 1353456,
+    "KeNumberProcessors": 3834372,
+    "KiProcessListHead": 3195200,
+    "KiProcessorBlock": 3839296,
+    "KiSystemStartup": 3952656,
+    "MmHighestUserAddress": 2563160,
+    "MmPfnDatabase": 3834472,
+    "MmProtectToValue": 2516000,
+    "MmSystemRangeStart": 2563152,
+    "MmUserProbeAddress": 2563168,
+    "NtBuildLab": 2458176,
+    "NtBuildNumber": 2588864,
+    "ObHeaderCookie": 3834976,
+    "ObTypeIndexTable": 3836208,
+    "ObpInfoMaskToOffset": 3164800,
+    "ObpRootDirectoryObject": 3157480,
+    "ObpTypeObjectType": 3157488,
+    "PsActiveProcessHead": 3142608,
+    "PsInitialSystemProcess": 3834392,
+    "PsLoadedModuleList": 3166304,
+    "PsProcessType": 3834384,
+    "PsThreadType": 3834416,
+    "PspCidTable": 3834688
+  }
+}

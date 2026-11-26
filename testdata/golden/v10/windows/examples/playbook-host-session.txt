@@ -1,0 +1,16 @@
+# input-sha256 b13da5e9c388365a62b9b883706b6f1102dce2d7bbebfd77f13ae2b39e06c758
+d Users/
+d Users/clerk/
+d Users/clerk/Desktop/
+f a609a6e764419027fac1171db5ede2dc0cc67ca30757b86a1297d5100acf2337 678 Users/clerk/Desktop/InvoiceViewer.lnk
+d Users/clerk/Downloads/
+f ec4e28d3b71327788831468a641abf2dd4512ed3a9084ff918c1fb3cfc96a21d 2560 Users/clerk/Downloads/InvoiceViewer.exe
+f 4a8ce6c83898c4b11963c62be4fb73f4950697f185262ef1b8d99fc5fad88c37 8192 Users/clerk/NTUSER.DAT
+d Windows/
+d Windows/Prefetch/
+f 5b0694e1b54dae37bc7efa9f600c6695cd7bbad65090c2ae2b1cfe8771837276 566 Windows/Prefetch/CMD.EXE-0BD30981.pf
+f 17eba25e40551c15e726cbbca5f2df2940f11286a63b7dc149549fb61cc03a0b 630 Windows/Prefetch/INVOICEVIEWER.EXE-20897B09.pf
+d Windows/System32/
+d Windows/System32/winevt/
+d Windows/System32/winevt/Logs/
+f 58ce03e4c1f25c2f50979fc35338a6e8316eb617947cbd37a36bbdd73e7ae9cc 69632 Windows/System32/winevt/Logs/Security.evtx

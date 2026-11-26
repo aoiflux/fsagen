@@ -1,0 +1,78 @@
+# A Windows machine's disk and its memory, from one host model. The clerk
+# logs on, opens a download that starts a command prompt, and is still
+# running the viewer when the memory image is taken at the scenario's end
+# (the last step, 40 minutes in).
+#
+# Beside the output, the run writes the memory image as memory.raw (physical
+# memory from address zero) and memory.dmp (a full 64-bit crash dump), with
+# memory.json, the image's truth: every process running at the capture,
+# its threads, loaded images, address ranges, environment and handles, as
+# the host model (host.json) has them. structures.json lists where the
+# generator put each structure. The image claims Windows 11 24H2 (build
+# 26100); "build: 14393" makes it Windows 10 1607 instead, and the host then
+# runs that build's boot processes.
+#
+# The output is the machine's C: drive.
+start: "2026-03-11T09:00:00Z"
+
+memory:
+  build: 26100
+
+host:
+  name: WS-0417
+  domain: CORP
+  dns_domain: corp.example
+  users:
+    - name: clerk
+  logons:
+    - id: console
+      user: clerk
+      start: 2m
+  processes:
+    - id: viewer
+      image: 'C:\Users\clerk\Downloads\InvoiceViewer.exe'
+      logon: console
+      start: 10m
+      # What the viewer loads and holds, in place of the defaults.
+      modules: [USER32.dll, win32u.dll, GDI32.dll, COMDLG32.dll]
+      threads: 6
+      environment:
+        VIEWER_MODE: preview
+    - id: shell
+      image: 'C:\Windows\System32\cmd.exe'
+      command_line: 'cmd.exe /c whoami /all'
+      parent: viewer
+      start: 11m
+      exit: 11m5s
+
+actors:
+  - name: clerk
+    base: Users/clerk
+  - name: system
+    base: Windows
+
+steps:
+  - actor: clerk
+    offset: 8m
+    actions:
+      - action: create
+        path: Downloads/InvoiceViewer.exe
+        mitre: [T1204.002]
+
+  - actor: system
+    offset: 40m
+    actions:
+      - action: create
+        path: System32/winevt/Logs/Security.evtx
+        evtx:
+          events:
+            - event_id: 4624
+              logon: console
+            - event_id: 4688
+              process: viewer
+            - event_id: 4688
+              process: shell
+      - action: create
+        path: Prefetch/CMD.EXE-0BD30981.pf
+        prefetch:
+          process: shell

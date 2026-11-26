@@ -1,0 +1,70 @@
+# libvapour, in-process: any.process.list, any.process.read_arguments and
+# windows.library.list, opened offline and strict. Evidence for each rule is
+# the M1 spike (internal/memspike/REPORT.md and spike_test.go).
+reader: libvapour
+containers: [raw, crashdump]
+kinds:
+  process:
+    key: [pid]
+    fields:
+      ppid: {shows: as-is}
+      name:
+        shows: stored-name
+        evidence: the process row's Name is _EPROCESS.ImageFileName, at most 14 characters.
+      create_time: {shows: as-is}
+      exit_time: {shows: as-is}
+      session: {shows: as-is}
+      threads: {shows: as-is}
+      object: {shows: as-is}
+      dtb: {shows: as-is}
+      wow64: {shows: as-is}
+      cmdline:
+        shows: as-is
+        when: user-space
+        evidence: read_arguments reads the PEB's process parameters, which only a process with user space has.
+  library:
+    key: [pid, base]
+    fields:
+      size: {shows: as-is}
+      path: {shows: as-is}
+  thread:
+    key: [pid, tid]
+    fields:
+      create_time: {shows: as-is}
+      object: {shows: as-is}
+      start_address: {shows: as-is}
+      win32_start_address: {shows: as-is}
+  variable:
+    key: [pid, name]
+    fields:
+      value: {shows: as-is}
+  handle:
+    key: [pid, value]
+    fields:
+      type: {shows: as-is}
+      access: {shows: as-is}
+  loader:
+    key: [pid, base]
+    fields:
+      in_load: {shows: as-is}
+      in_memory: {shows: as-is}
+      in_init: {shows: as-is}
+      mapped_path: {shows: as-is}
+  region:
+    key: [pid, start]
+    fields:
+      end: {shows: as-is}
+      kind: {shows: as-is}
+      protection: {shows: as-is}
+      tag: {shows: as-is}
+      path: {shows: as-is}
+      object: {shows: as-is}
+  compare:
+    key: [pid]
+    fields:
+      active_list: {shows: as-is}
+      kernel_list: {shows: as-is}
+      session_ring: {shows: as-is}
+      pool_scan: {shows: as-is}
+      thread_owner: {shows: as-is}
+      csrss_handle: {shows: as-is}

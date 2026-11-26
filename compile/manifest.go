@@ -14,16 +14,16 @@ import (
 
 // compileManifest renders a manifest's operations in declaration order.
 // ${SEQ} is the 1-based operation number.
-func compileManifest(file string, root *yaml.Node, m *spec.Manifest, opts Options, src *sandbox.Sources) ([]Op, bool, error) {
+func compileManifest(file string, root *yaml.Node, m *spec.Manifest, opts Options, src *sandbox.Sources) ([]Op, time.Time, bool, error) {
 	var errs ErrorList
 	if len(m.Operations) == 0 {
-		return nil, false, fmt.Errorf("%s: no operations", file)
+		return nil, time.Time{}, false, fmt.Errorf("%s: no operations", file)
 	}
 	rootKeys := mappingKeys(root)
 	fileRef := SourceRef{File: file, Line: root.Line, Col: root.Column}
 	start, startNow, err := parseStart(m.Start, false, fileRef, rootKeys, opts)
 	if err != nil {
-		return nil, false, err
+		return nil, time.Time{}, false, err
 	}
 
 	vars := render.MergeVariables(m.Variables, opts.Vars)
@@ -64,7 +64,7 @@ func compileManifest(file string, root *yaml.Node, m *spec.Manifest, opts Option
 		}
 		out = append(out, Op{Operation: prepared, Src: ref, When: refTime, Rand: rctx.Rand, keys: k})
 	}
-	return out, startNow, errs.err()
+	return out, start, startNow, errs.err()
 }
 
 // parseStart reads a top-level start: an RFC 3339 time, or "now", which is

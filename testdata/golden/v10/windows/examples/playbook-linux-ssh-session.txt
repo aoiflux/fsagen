@@ -1,0 +1,6 @@
+# input-sha256 51d72d4800da68738323cf02f3bf088c86836009d474887462aedee742abe757
+d var/
+d var/log/
+d var/log/audit/
+f e7f40ab5e3a5f7d1a0dadaa6fa62a8e2a8ed2ad9bd337e1e058e93ac16fac665 3698 var/log/audit/audit.log
+f 159366dd499dd8e529bb5f2e316bd9d96d97aa59300a2892b1598a6e0235e78d 1152 var/log/wtmp

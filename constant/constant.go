@@ -57,8 +57,20 @@ const (
 // answer key its MD5; and records the slack, link and $FILE_NAME
 // capabilities in the run manifest. Version 8 names no one: a bulk message
 // goes from sender@example.com to recipient@example.com rather than between
-// two people.
-const GeneratorVersion = 8
+// two people. Version 9 runs every scenario on one modelled host: an event
+// log names the host's computer and the system process that logs each
+// event, a shortcut the host's NetBIOS name and its target volume's serial,
+// a prefetch file the host's volumes, and a Linux boot record the host's
+// boot time and kernel; artefacts that name a process or logon of the host
+// block take its values; and host.json records the model beside the output.
+// Version 10 gives the host what a memory image of it needs: the Windows
+// build it runs (whose boot processes it starts; Registry only from 17134),
+// the DCOM launcher's and the RPC endpoint mapper's svchost.exe, each
+// desktop session's font driver host and window manager as their virtual
+// accounts, every process's threads, and each user-space process's loaded
+// images, environment and current directory; no process or thread id is a
+// multiple of 1024; and a memory block writes the memory image.
+const GeneratorVersion = 10
 
 const (
 	TxtExtension    = ".txt"

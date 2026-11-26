@@ -1,0 +1,12 @@
+# input-sha256 2a0491ca0dae0f95ff150d2a7b9c8c009f32d038acda6f47b3d2f901d2120340
+d Users/
+d Users/clerk/
+d Users/clerk/Downloads/
+f ec4e28d3b71327788831468a641abf2dd4512ed3a9084ff918c1fb3cfc96a21d 2560 Users/clerk/Downloads/InvoiceViewer.exe
+d Windows/
+d Windows/Prefetch/
+f 5b0694e1b54dae37bc7efa9f600c6695cd7bbad65090c2ae2b1cfe8771837276 566 Windows/Prefetch/CMD.EXE-0BD30981.pf
+d Windows/System32/
+d Windows/System32/winevt/
+d Windows/System32/winevt/Logs/
+f 8b6d4d7fd24b7d3e5369b96516be39fc102d55a9f262fc8a7b51efd49a09d414 69632 Windows/System32/winevt/Logs/Security.evtx

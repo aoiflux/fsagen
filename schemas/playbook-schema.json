@@ -1394,11 +1394,17 @@
         "key": {
           "type": "string"
         },
+        "logon": {
+          "type": "string"
+        },
         "pid": {
           "type": "integer"
         },
         "ppid": {
           "type": "integer"
+        },
+        "process": {
+          "type": "string"
         },
         "session": {
           "type": "integer"
@@ -1743,10 +1749,16 @@
           "minimum": 0,
           "type": "integer"
         },
+        "logon": {
+          "type": "string"
+        },
         "opcode": {
           "maximum": 255,
           "minimum": 0,
           "type": "integer"
+        },
+        "process": {
+          "type": "string"
         },
         "process_id": {
           "maximum": 4294967295,
@@ -1937,6 +1949,223 @@
       ],
       "type": "object"
     },
+    "HostLogon": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "$ref": "#/$defs/HostTime"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "start": {
+          "$ref": "#/$defs/HostTime"
+        },
+        "type": {
+          "enum": [
+            "interactive",
+            "remote_interactive",
+            "cached_interactive",
+            "network",
+            "batch",
+            "service",
+            "ssh",
+            "console"
+          ],
+          "type": "string"
+        },
+        "user": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "user",
+        "start"
+      ],
+      "type": "object"
+    },
+    "HostProcess": {
+      "additionalProperties": false,
+      "properties": {
+        "argv": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "command_line": {
+          "type": "string"
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "environment": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "pattern": "^[^=]+$"
+          },
+          "type": "object"
+        },
+        "exit": {
+          "$ref": "#/$defs/HostTime"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "logon": {
+          "type": "string"
+        },
+        "modules": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "parent": {
+          "type": "string"
+        },
+        "pid": {
+          "minimum": 2,
+          "type": "integer"
+        },
+        "start": {
+          "$ref": "#/$defs/HostTime"
+        },
+        "threads": {
+          "maximum": 256,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "user": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "image",
+        "start"
+      ],
+      "type": "object"
+    },
+    "HostSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "boot": {
+          "$ref": "#/$defs/HostTime"
+        },
+        "dns_domain": {
+          "type": "string"
+        },
+        "domain": {
+          "pattern": "^[A-Za-z0-9]([A-Za-z0-9-]{0,13}[A-Za-z0-9])?$",
+          "type": "string"
+        },
+        "kernel": {
+          "type": "string"
+        },
+        "logons": {
+          "items": {
+            "$ref": "#/$defs/HostLogon"
+          },
+          "type": "array"
+        },
+        "name": {
+          "pattern": "^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$",
+          "type": "string"
+        },
+        "os": {
+          "enum": [
+            "windows",
+            "linux"
+          ],
+          "type": "string"
+        },
+        "processes": {
+          "items": {
+            "$ref": "#/$defs/HostProcess"
+          },
+          "type": "array"
+        },
+        "users": {
+          "items": {
+            "$ref": "#/$defs/HostUser"
+          },
+          "type": "array"
+        },
+        "volumes": {
+          "items": {
+            "$ref": "#/$defs/HostVolume"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "HostTime": {
+      "description": "RFC 3339, or a duration from the start with day (d) and week (w) units, negative for before it: 25m, -2h.",
+      "type": "string"
+    },
+    "HostUser": {
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "home": {
+          "pattern": "^/",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "shell": {
+          "pattern": "^/",
+          "type": "string"
+        },
+        "sid": {
+          "type": "string"
+        },
+        "uid": {
+          "maximum": 4294967294,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "HostVolume": {
+      "additionalProperties": false,
+      "properties": {
+        "created": {
+          "$ref": "#/$defs/HostTime"
+        },
+        "drive": {
+          "pattern": "^[A-Za-z]:?$",
+          "type": "string"
+        },
+        "serial": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "drive"
+      ],
+      "type": "object"
+    },
     "LnkSpec": {
       "additionalProperties": false,
       "properties": {
@@ -2029,6 +2258,40 @@
       "required": [
         "target"
       ],
+      "type": "object"
+    },
+    "MemorySpec": {
+      "additionalProperties": false,
+      "properties": {
+        "build": {
+          "enum": [
+            14393,
+            26100
+          ],
+          "type": "integer"
+        },
+        "capture": {
+          "$ref": "#/$defs/HostTime"
+        },
+        "containers": {
+          "items": {
+            "enum": [
+              "raw",
+              "crashdump"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "ram_mib": {
+          "maximum": 4096,
+          "minimum": 48,
+          "multipleOf": 2,
+          "type": "integer"
+        }
+      },
       "type": "object"
     },
     "Mitre": {
@@ -2214,6 +2477,18 @@
     },
     "PrefetchSpec": {
       "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "executable"
+          ]
+        },
+        {
+          "required": [
+            "process"
+          ]
+        }
+      ],
       "properties": {
         "compressed": {
           "type": "boolean"
@@ -2235,6 +2510,9 @@
           "maxItems": 8,
           "type": "array",
           "uniqueItems": true
+        },
+        "process": {
+          "type": "string"
         },
         "referenced_files": {
           "items": {
@@ -2261,9 +2539,6 @@
           "type": "array"
         }
       },
-      "required": [
-        "executable"
-      ],
       "type": "object"
     },
     "PrefetchVolume": {
@@ -2422,6 +2697,18 @@
     },
     "RegistryUserAssist": {
       "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "path"
+          ]
+        },
+        {
+          "required": [
+            "process"
+          ]
+        }
+      ],
       "properties": {
         "focus_count": {
           "minimum": 0,
@@ -2437,14 +2724,14 @@
         "path": {
           "type": "string"
         },
+        "process": {
+          "type": "string"
+        },
         "run_count": {
           "minimum": 0,
           "type": "integer"
         }
       },
-      "required": [
-        "path"
-      ],
       "type": "object"
     },
     "RegistryValue": {
@@ -2598,6 +2885,9 @@
           "maxLength": 32,
           "type": "string"
         },
+        "logon": {
+          "type": "string"
+        },
         "pid": {
           "maximum": 2147483647,
           "minimum": 0,
@@ -2719,6 +3009,14 @@
       },
       "minItems": 1,
       "type": "array"
+    },
+    "host": {
+      "$ref": "#/$defs/HostSpec",
+      "description": "The machine the scenario happens on: its accounts, volumes, logons and processes, which artefacts refer to by id."
+    },
+    "memory": {
+      "$ref": "#/$defs/MemorySpec",
+      "description": "A memory image of the host at the capture time, as a raw file and a full crash dump, with its truth."
     },
     "start": {
       "description": "RFC 3339 start of the scenario, or \"now\" for a run that cannot be reproduced.",

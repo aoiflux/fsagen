@@ -30,7 +30,8 @@ synthetic corpus with no YAML at all.
 [Bulk generation](#bulk-generation)
 
 **Writing scenarios** · [Manifest schema](#manifest-schema) ·
-[Playbook schema](#playbook-schema) ·
+[Playbook schema](#playbook-schema) · [The host](#the-host) ·
+[Memory images](#memory-images) ·
 [Email, PDF and Ansible vault](#email-pdf-and-ansible-vault) ·
 [ATT&CK tags](#attck-tags) · [Slack](#slack) · [Disk images](#disk-images) ·
 [Sharing values](#sharing-values-across-scenarios) ·
@@ -105,6 +106,11 @@ is recorded rather than silently dropped.
   files included, byte-identical on every run)
 - A ledger of every operation and an answer key of what a tool should find,
   beside the output
+- One modelled host per run: its name, accounts, volumes, logons and
+  processes. Event logs, prefetch files, shortcuts, UserAssist, login records
+  and audit logs take the values they share from it, so they agree with each
+  other, and `host.json` records the model and every value each artefact took
+  from it (see _The host_)
 - `fsagen diff-oracle` scores what a forensic tool reports (a Sleuth Kit
   bodyfile, Plaso's l2tcsv, dynamic CSV or JSON lines, or one of fsagen's own
   timelines) against what the run
@@ -250,7 +256,7 @@ fsagen [OPTIONS] --image FILE --image-fs FS --image-size SIZE
 - `--allow-external-sources` - Allow `content_file`, email bodies and
   attachments from outside the YAML file's directory
 - `--meta DIR` - Where to write `run-manifest.json`, `SHA256SUMS`,
-  `ledger.jsonl`, `answer-key.jsonl` and `run-info.json` (default:
+  `ledger.jsonl`, `answer-key.jsonl`, `host.json` and `run-info.json` (default:
   `<output-path>.fsagen`, beside the output)
 - `--timeline FILE` - Write a timeline of the output after generating; `FILE`
   must be outside the output directory
@@ -299,6 +305,7 @@ refuse (`TestFeatureFieldsAreAccepted`):
 | `timeline.format:F`, `timeline.source:S` | a timeline option's value                    |
 | `command:NAME`               | a subcommand                                             |
 | `model.stomp_changes_ctime`  | a scheduled `mace` or `timestomp` moves the change time  |
+| `model.host`                 | a run happens on one modelled host, written as `host.json` |
 
 ```sh
 fsagen features | grep -qx 'field:history.visits.redirect' || echo "fsagen is too old"
@@ -324,6 +331,7 @@ corpus.fsagen/             (or wherever --meta points)
 ├── ledger.jsonl           one line per operation, before/after hashes
 ├── answer-key.jsonl       what a tool should find, one fact per line
 ├── mitre-layer.json       ATT&CK Navigator layer (only when something is tagged)
+├── host.json              the host model, and each value an artefact took from it
 └── run-info.json          the part that cannot be reproducible
 ```
 
@@ -337,6 +345,9 @@ corpus.fsagen/             (or wherever --meta points)
   `running` until the run ends and then `complete` or `failed`. A tree whose run
   manifest does not say `complete` is not a finished corpus. It holds no
   absolute path, host name or wall-clock time, so it is itself reproducible.
+- `host.json` (manifest and playbook runs): the machine the scenario happened
+  on, and for each file that took values from it, the witnesses a checker
+  compares (see _The host_). Its digest is `host_sha256` in the run manifest.
 - `SHA256SUMS`: the SHA-256 of every file and NTFS stream in the output
   (`path:stream`), in `sha256sum` format, sorted by path; every name of a
   hard-linked file, and no link. Check a corpus with
@@ -692,6 +703,211 @@ Available templates: `email`, `log`, `script`, `doc`
 
 `examples/INVESTIGATION_WORKFLOW.md` walks that last one end to end — generate,
 timeline, `mactime`, and what the answer key says a tool should find.
+
+## The host
+
+Every run happens on one machine, and fsagen models it: its name, domain and
+boot time, its accounts and volumes, the logon sessions on it and the
+processes that ran. Artefacts that record the same fact take it from the
+model, so they agree: the computer an event log names, the process that logs
+each event, the NetBIOS name and volume serial a shortcut keeps, the volumes a
+prefetch file lists, a process's id in its 4688 and its parent's in the
+child's.
+
+A `host:` block, in a manifest or a playbook, describes the machine. Every key
+is optional. Without the block a run still has a host: a Windows machine whose
+name, boot time and volume serials come from the seed.
+
+```yaml
+start: "2026-03-11T09:00:00Z"
+host:
+  os: windows # windows (default) or linux
+  name: WS-0417 # default DESKTOP- (Windows) or linux- and 7 characters
+  domain: CORP # NetBIOS domain; none is a workgroup
+  dns_domain: corp.example # makes the full name an event log records
+  boot: -3h # RFC 3339, or a duration from start; default 1 to 8 h before it
+  users:
+    - name: clerk # sid, domain (Windows); uid, home, shell (Linux)
+  volumes:
+    - { drive: C, serial: 1A2B-3C4D } # created: when it was formatted
+  logons:
+    - id: console # what artefacts name it by
+      user: clerk
+      type: interactive # remote_interactive, cached_interactive, network,
+      start: 2m # batch, service; ssh (default) or console on Linux
+      end: 50m # default: still logged on
+      source: 192.0.2.10 # where a remote logon came from
+  processes:
+    - id: viewer
+      image: 'C:\Users\clerk\Downloads\InvoiceViewer.exe'
+      logon: console # default: its parent's
+      start: 10m
+      exit: 25m # default: still running, or its logon's end
+    - id: shell
+      image: 'C:\Windows\System32\cmd.exe'
+      command_line: cmd.exe /c whoami # argv and cwd on Linux
+      parent: viewer # a process id, or a system process: services, lsass,
+      start: 11m # systemd, sshd, ...
+      exit: 11m5s
+```
+
+An artefact names a logon or process of the block, and fsagen fills in what
+that record keeps of it:
+
+| Artefact | Key | Fills |
+| --- | --- | --- |
+| `evtx` 4688 | `process:` | the new process's id, image and command line, its creator's id and image, the creator's account and logon id, the target account when the process runs as another one, the integrity label, the time |
+| `evtx` 4624 | `logon:` | the account, its SID and domain, the logon id and type, the source address, the time; SYSTEM as the subject |
+| `evtx` 1102 | `logon:` | the account that cleared the log, which must be logged on then |
+| `prefetch` | `process:` | the program, the run count (every run of its image so far) and the last eight run times |
+| `registry` `userassist` | `process:` | the program, the run count (the runs Explorer started for the same account) and the last run; a process Explorer did not start is refused |
+| `utmp` login, logout | `logon:` | the account, terminal, source, the session leader's pid and session, and the logon's start or end |
+| `auditd` execve | `process:` | the account, uid, auid, session, pid, ppid, program, arguments, working directory, terminal and time |
+| `auditd` auth, login, session_start | `logon:` | the account, uid, auid, session, the pid and program of the sshd or login that signed it in, the source and terminal; a login's time |
+
+```yaml
+- action: create
+  path: Windows/System32/winevt/Logs/Security.evtx
+  evtx:
+    events:
+      - { event_id: 4624, logon: console }
+      - { event_id: 4688, process: shell }
+```
+
+- A reference decides its fields. A value it decides given beside it is
+  refused ("comes from process shell; leave it out"), so nothing contradicts
+  the model. An artefact names only what has started by the time it is
+  written, and only a host of its own operating system.
+- Without a reference the host still fills what is the machine's: an event
+  log's `computer` (the full name) and each event's `process_id` (System
+  logs a 4688; lsass every other Security event; the EventLog service's
+  svchost its own; services.exe the Service Control Manager's), a shortcut's
+  `machine_id` (the NetBIOS name) and `volume_serial` (its target's drive), a
+  prefetch file's volumes, and on Linux a boot record's time and kernel and
+  the uid of an audit event's account. What the block gives is kept.
+- Windows boots System (pid 4), Registry (from build 17134; the host runs
+  26100 unless a `memory:` block names another build), smss, csrss,
+  wininit, winlogon, services, lsass, the svchost.exe instances hosting the
+  DCOM launcher, the RPC endpoint mapper and the EventLog, and each desktop
+  session's font driver host and window manager, running as the session's
+  virtual accounts (UMFD-n, DWM-n). A desktop logon starts userinit and
+  explorer; a second desktop session at once gets its own smss, csrss,
+  winlogon, font driver host and window manager. Process and thread ids are
+  multiples of four, never a multiple of 1024 and never one a running
+  process or thread holds; logon ids rise in logon order; a local account's
+  SID is the machine's and 1001 on, a domain account's the domain's and 1104
+  on.
+- Each Windows process has threads (each with its id and start), and each
+  one with a user address space its loaded images (the program, ntdll.dll,
+  then its DLLs, each with one size wherever it is loaded), an environment
+  and a current directory. The defaults follow what Windows' own copy of a
+  program loads and runs, and what Windows gives a process of its account;
+  a declared process may set `modules` (its DLLs, by name in System32 or by
+  path), `threads` (a count), `environment` (variables over the defaults) and
+  `cwd`. All of it is in `host.json`.
+- Linux boots systemd and the sshd listener. An ssh logon is a root sshd, the
+  user's sshd-session and the login shell on the lowest free `pts`; a console
+  logon is `login` and the shell on `tty1`. Process ids and audit sessions
+  rise as the kernel hands them out.
+- A process's parent is by default its logon's shell (explorer.exe, the login
+  shell), or with no logon services.exe or systemd. It runs as its logon's
+  account, else its parent's, else a built-in one it names (SYSTEM, root). A
+  process in a logon with a shell ends by the logoff.
+- What is impossible is refused at its key, before anything is written: a
+  cycle of parents, a child started before its parent or after it exited, a
+  process outliving its logon, two logons with one terminal, anything before
+  boot (`TestBuildProblems`, `TestHostReferenceErrors`).
+
+`host.json`, beside the output, is the model: the host, users, volumes, logons
+and processes, each an object of named attributes, and the artefacts that
+took values from it. Each artefact gives its path, the SHA-256 of what was
+written and the ledger entry that wrote it, and a witness per value: the
+record (`event 2`, `record 0`, `volume C`, `userassist C:\x.exe`), the
+artefact's own name for the field, and the entities and attribute of
+`host.json` it equals.
+
+```json
+{ "record": "event 2", "field": "NewProcessId", "entities": ["process:shell"], "attr": "pid" }
+```
+
+The conformance suite reads every witnessed value of every example and
+workshop with a parser fsagen did not write (Velocidex evtx, go-prefetch and
+regparser, golnk, and its own utmp and audit.log decoders) and compares it to
+`host.json`: they all agree (`TestHostCrossArtefact`), and a `host.json`
+changed in one value no longer does
+(`TestHostCrossArtefactNoticesDisagreement`). The model itself keeps its
+invariants, and each check is shown to catch its break
+(`TestCheckNoticesEachInvariant`). Bulk mode has no host: its files are
+independent samples.
+
+## Memory images
+
+A `memory:` block asks for a memory image of the host: its physical memory at
+one moment, as a raw file and as a full 64-bit crash dump. The image holds
+what the host model holds at the capture time: every process running then,
+with its threads, loaded images, address ranges, environment and the handles
+csrss.exe keeps to the processes of its session. Only a Windows host has
+one.
+
+```yaml
+memory:
+  build: 26100        # or 14393; the host runs this build
+  ram_mib: 64         # 48 to 4096, even
+  capture: 40m        # default: the scenario's last operation
+  containers: [raw, crashdump]
+```
+
+The run writes, beside its other records, `memory.raw`, `memory.dmp`,
+`memory.json` (the image's truth: what a reader should find, process by
+process) and `structures.json` (where each structure lies, for the
+structural check). The run manifest gives their digests under
+`outputs.memory`. The image has a random key of its own, so asking for one
+never changes the bytes of anything else the run writes.
+
+The image claims a real kernel build: its PDB's GUID and age, its section
+table and every structure's layout come from the build's profile
+(`memory/profile/windows/<build>.json`), facts derived from the public
+kernel PDB by `tools/memprofile`. The kernel image is a stub: headers, an
+export table, a CodeView record and code sections of 0xCC. Nothing in it is
+Microsoft code, so anything that reads kernel or DLL code (disassembly,
+syscall stubs, hook checks) has nothing to read. Where things lie (the
+kernel's base, its page-table root and self-map slot, the pools, each
+image's base, each PEB, heap and stack) is drawn from the seed.
+
+What the image holds, for each build:
+- the kernel's lists of processes (the active list, the kernel's own list
+  and each session's ring) and of loaded modules, its debugger data block
+  and version block, KUSER_SHARED_DATA, a processor control region per
+  processor, and the processor start block;
+- each process's object in its pool block, its token, its handle table,
+  its threads (each with a kernel stack and, in user space, a TEB and a
+  stack), the id table (PspCidTable) entry for each process and thread;
+- each user-space process's page tables, PEB, process parameters,
+  environment block, loader lists and a header page per image, and its
+  VADs: an image VAD per image, through a control area and file object
+  every process mapping the image shares, and private VADs for the PEB,
+  each TEB, each stack, the heap and KUSER_SHARED_DATA;
+- the object type table, with a type object per kind of object.
+
+Each reader is scored against its projection of `memory.json`
+(`memory/project/rules/<reader>.yaml`, with the evidence for every rule that
+is not "as the truth has it"). On builds 14393 and 26100, and on the raw
+file and the crash dump, the conformance suite's memory battery
+(`TestMemoryBattery`, `TestMemoryProductRun`) finds every value of every
+scored field:
+- **libvapour:** processes, command lines, loaded images, threads, address
+  ranges, environments, handles, the loader-list comparison and the process
+  cross-view.
+- **Volatility 3:** pslist, cmdline, dlllist, threads, envars, vadinfo,
+  handles, ldrmodules and psscan.
+- **MemProcFS:** processes, modules, threads, VADs and handles. It names no
+  image VAD's file on these images: open, and not scored.
+- **cdb:** `!process 0 0` on the crash dump.
+
+The structural check (`memory/memcheck`) reads the image against
+`structures.json` and the truth; the truth's own invariants run on it and
+on what every reader observed. Each check, rule and parser has a test that
+breaks it on purpose.
 
 ## Email, PDF and Ansible vault
 
@@ -1991,9 +2207,9 @@ tool reports where the target was, when, on which volume and on which machine.
     icon_index: 1
     show_command: normal # normal (default), maximized, minimized
     drive_type: removable # fixed (default), removable, cdrom, ramdisk
-    volume_serial: 1A2B-3C4D # default: drawn from the seed
+    volume_serial: 1A2B-3C4D # default: the host's volume of the target's drive
     volume_label: USBSTICK
-    machine_id: DESKTOP-LAB01 # default: DESKTOP- and 7 characters from the seed
+    machine_id: DESKTOP-LAB01 # default: the host's NetBIOS name
     target_crtime: "2024-03-15T09:00:00Z" # target_crtime, _atime and _mtime
     target_mtime: "2024-03-15T11:00:00Z" # default to the action's time
     target_size: 48213
@@ -2031,7 +2247,7 @@ it, in a `MAM` header with XPRESS Huffman.
 - action: create
   path: Windows/Prefetch/MIMI.EXE-18453749.pf # .pf implies format: prefetch
   prefetch:
-    executable: 'E:\Tools\mimi.exe' # required
+    executable: 'E:\Tools\mimi.exe' # required, or process: (see The host)
     version: win11 # win11 (default) or win10
     run_count: 3 # default: the number of last_run_times
     last_run_times: # at most 8, any order; default the action's time
@@ -2041,7 +2257,7 @@ it, in a `MAM` header with XPRESS Huffman.
       - 'C:\Windows\System32\advapi32.dll' # listed; default kernel32.dll and
       - 'E:\Tools\mimilib.dll' # KernelBase.dll
     harddisk_volume: 3 # N of \Device\HarddiskVolumeN, for the hash; default 3
-    volumes: # serial and format time per drive; default from the seed
+    volumes: # serial and format time per drive; default the host's
       - { drive: E, serial: 1A2B-3C4D, created: "2024-01-15T12:00:00Z" }
     compressed: true # default; false writes the SCCA data plain
 ```
@@ -2077,7 +2293,7 @@ once per chunk and filled with the event's values. Every CRC is right.
   path: Windows/System32/winevt/Logs/Security.evtx # .evtx implies format: evtx
   evtx:
     channel: Security # default: the built-in events' channel, else Application
-    computer: WS01.corp.example # default: DESKTOP- and 7 characters from the seed
+    computer: WS01.corp.example # default: the host's full name
     first_record_id: 7000 # default 1
     events:
       - event_id: 4624 # built in: provider, version, task, keywords and the
@@ -2102,6 +2318,9 @@ once per chunk and filled with the event's values. Every CRC is right.
   have, or a value its type cannot hold (a SID, a GUID, a number), is refused
   (`TestEvtxBlockRules`). A built-in event in a log of another channel is
   refused too.
+- An event's `process_id` is by default the host's process that logs it, and
+  a 4688, 4624 or 1102 may name the process or logon it records instead of
+  giving its data (see _The host_).
 - Each event is one template, where Windows nests the event data in a template
   of its own; every reader renders the same XML from either. Event times keep
   100 ns.
@@ -2149,6 +2368,8 @@ comes from its name, and decides where the artefacts below go.
         last_removal: "2024-03-15T10:00:00Z" # without one it is still connected
 ```
 
+- A `userassist` entry may name a process of the host instead of its path,
+  count and last run (see _The host_).
 - Value types: `REG_SZ`, `REG_EXPAND_SZ`, `REG_MULTI_SZ`, `REG_DWORD`,
   `REG_DWORD_BIG_ENDIAN`, `REG_QWORD`, `REG_BINARY`, `REG_NONE`.
 - `run` is the Run key of the hive it is in. `userassist` writes Explorer's
@@ -2180,7 +2401,7 @@ same on amd64 and arm64. Its times are 32-bit, so nothing after
   path: var/log/wtmp # the names utmp, wtmp and btmp imply format: utmp
   utmp:
     records:
-      - { type: boot, time: "2024-03-15T08:00:00Z" } # host: the kernel release
+      - { type: boot, time: "2024-03-15T08:00:00Z" } # host: the kernel release; both default to the host's on a Linux host
       - { type: login, user: user1, line: pts/0, host: 203.0.113.7 }
       - { type: logout, line: pts/0, time: "2024-03-15T10:00:00Z" }
       - { type: shutdown, time: "2024-03-15T11:00:00Z" }
@@ -2199,6 +2420,9 @@ same on amd64 and arm64. Its times are 32-bit, so nothing after
 ```
 
 - In a playbook a record or event that names no user is the actor's.
+- On a Linux host a login or logout may name a logon of the host, and an
+  execve a process, in place of their values; a boot record takes the host's
+  boot time and kernel (see _The host_).
 - A login's id is the last four characters of its line, as `login` and `sshd`
   make it; a logout takes its login's line, id and pid. Unless given, pids come
   from the seed and a login's session is its pid. util-linux reads the records
@@ -2700,6 +2924,33 @@ these is a dependency of fsagen and none is in its `go.mod`:
 | `www.velocidex.com/golang/go-ntfs`     | NTFS images; and a live NTFS volume, raw, to read slack back (administrator only) | Apache-2.0 |
 | `github.com/diskfs/go-diskfs`          | FAT32 and ext4 images, bare and inside an MBR-partitioned VHD                     | MIT        |
 | `github.com/dsoprea/go-ext4`           | ext4 images (it reads only volumes with `flex_bg`)                                | MIT        |
+| `github.com/aoiflux/libvapour`         | Windows memory images: processes, command lines and loader lists                  | MIT        |
+
+**Memory images (in development).** fsagen does not write memory images yet.
+The packages under `memory/` are the framework that will check them, built
+first so that every image is measured from the start:
+- `memory/truth` is what an image holds (`memory.json`), with the process
+  invariants no running machine breaks.
+- `memory/listing` is the generator's structure listing (`structures.json`),
+  and `memory/memcheck` reads an image against it. It checks page tables,
+  objects, pointers, pool blocks and the kernel image's headers.
+- `memory/project` holds each reader's projection: how it shows the truth,
+  with the evidence for every rule that is not "as the truth has it".
+- `memory/observe` parses each reader's output, and `memory/score` scores it
+  in the oracle's categories.
+
+The conformance suite proves the framework on a test image from
+`internal/memspike`. That image is a stub-kernel Windows image with 17
+processes, written as a raw file and as a crash dump.
+- `TestMemoryStructure` finds no structural fault in the image.
+- `TestMemoryBattery` scores every reader present at 1.0 on every container it
+  opens. libvapour always runs, in-process. Volatility 3, MemProcFS and cdb run
+  when found: on `PATH`, or where the test-only variables `FSAGEN_VOL3`,
+  `FSAGEN_MEMPROCFS`, `FSAGEN_CDB`, `FSAGEN_CDB_SYMBOLS` and `FSAGEN_PYTHON`
+  point.
+- `TestMemoryBatteryNoticesAWrongTruth` and
+  `TestMemoryBatteryNoticesADamagedImage` show a wrong truth and a damaged
+  image are each caught.
 
 ## Citation
 

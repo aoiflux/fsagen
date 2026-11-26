@@ -109,19 +109,20 @@ func blockTime(v string) (time.Time, error) {
 
 // defaultActorUsers gives the records and events of a playbook action that
 // name no user the actor's name, which ties them to who the playbook says
-// did it.
+// did it. One that names a process or a logon of the host takes its user
+// from that instead.
 func defaultActorUsers(op *spec.Operation, actor string) {
 	if op.Utmp != nil {
 		for i := range op.Utmp.Records {
 			r := &op.Utmp.Records[i]
-			if r.User == "" && slices.Contains(recordUsers, r.Type) {
+			if r.User == "" && r.Logon == "" && slices.Contains(recordUsers, r.Type) {
 				r.User = actor
 			}
 		}
 	}
 	if op.Auditd != nil {
 		for i := range op.Auditd.Events {
-			if op.Auditd.Events[i].User == "" {
+			if e := op.Auditd.Events[i]; e.User == "" && e.Process == "" && e.Logon == "" {
 				op.Auditd.Events[i].User = actor
 			}
 		}

@@ -30,6 +30,12 @@ const featuresCmd = "features"
 var behaviours = []string{
 	// A scheduled mace or timestomp moves the change time to when it ran.
 	"model.stomp_changes_ctime",
+	// Every run happens on one modelled host, whose values its artefacts
+	// share and which host.json records beside the output.
+	"model.host",
+	// A memory block writes the host's memory image (a raw file and a full
+	// crash dump of a Windows kernel build) with its truth, memory.json.
+	"model.memory",
 }
 
 // features lists what this build can do, by names that stay as they are

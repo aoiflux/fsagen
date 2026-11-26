@@ -5,11 +5,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // goldenDir holds the recorded ledgers and modelled bodyfiles of every
 // example, for both platforms.
-const goldenDir = "../testdata/golden/v8"
+const goldenDir = "../testdata/golden/v10"
 
 // goldenExpected folds a recorded ledger, as LoadExpected would without the
 // sidecar files the goldens do not keep.
@@ -66,9 +67,13 @@ func perfect(t *testing.T, cats []*Category) {
 // scored against the ledger it must be found whole, on both platforms: every
 // name, deletion and stream, every time the ledger knows, every digest and
 // every link. It is how the ledger fold is checked against the model it
-// stands in for. The examples' times are whole seconds, so the bodyfile
-// keeps them exactly, and no tolerance is needed.
+// stands in for. A bodyfile keeps whole seconds, so a time with a fraction
+// (an example with subsecond_jitter) reads back cut to its second. Times are
+// scored within just under a second: that accepts the cut and nothing else,
+// since two whole-second times less than a second apart are equal, so every
+// whole-second time is still checked exactly.
 func TestModelledBodyfilesScoreOne(t *testing.T) {
+	const bodyfileCut = time.Second - time.Nanosecond
 	for _, platform := range []string{"windows", "linux"} {
 		bodies, _ := filepath.Glob(filepath.Join(goldenDir, platform, "bodyfile", "*.body"))
 		if len(bodies) == 0 {
@@ -79,7 +84,7 @@ func TestModelledBodyfilesScoreOne(t *testing.T) {
 			t.Run(platform+"/"+name, func(t *testing.T) {
 				x := goldenExpected(t, platform, name)
 				rows := readRows(t, readBodyfile, body)
-				cats, rep, err := Score(x, rows, Options{})
+				cats, rep, err := Score(x, rows, Options{Tolerance: bodyfileCut})
 				if err != nil {
 					t.Fatal(err)
 				}

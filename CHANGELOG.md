@@ -1,9 +1,200 @@
 # Changelog
 
-## Unreleased — the Recycle Bin and secure deletion
+## Unreleased
 
-Two additions for anti-forensics scenarios. Neither moves a byte for an
-input that does not use them, so the generator version stays **8**.
+Generator version **10**. Version 10 grows the host to what a memory image of
+it needs, and adds the memory image (below). No shipped example's bytes moved
+from version 9: `host.json` changed, and the new `playbook-memory-image`
+example has goldens of its own. The goldens are re-recorded under
+`testdata/golden/v10/` on Windows 11 and on Linux (WSL Ubuntu 24.04); `v9/` is
+gone. This release also adds the Recycle Bin index file and secure deletion
+(the last section), which move no byte for an input that does not use them.
+
+### The host, grown for memory
+
+- The host runs a Windows build: 26100 unless a `memory:` block names another
+  (14393). The boot processes follow the build: Registry only from 17134.
+- Every Windows host now also starts the svchost.exe instances hosting the
+  DCOM launcher and the RPC endpoint mapper, and each desktop session's font
+  driver host and window manager as the session's virtual accounts (UMFD-n,
+  DWM-n). A default host has 15 processes running once booted (MemProcFS
+  refuses a kernel walk of ten or fewer).
+- Each Windows process has threads, each with an id and a start, and each
+  user-space one its loaded images (the program, ntdll.dll, its DLLs, one
+  size per image wherever it is loaded), an environment and a current
+  directory. The defaults are per program; a declared process may set
+  `modules`, `threads`, `environment` and `cwd`. `host.json` records them.
+- No process or thread id is a multiple of 1024 (the slot each page of the
+  kernel's id table keeps for itself), and thread ids never collide with a
+  running process's or thread's. A declared `pid` that is one is refused.
+
+### Memory images: the generator
+
+A `memory:` block (manifest or playbook) writes the host's memory image
+beside the run's records: `memory.raw`, `memory.dmp` (a full 64-bit crash
+dump), `memory.json` (its truth) and `structures.json` (its layout), with
+their digests in the run manifest under `outputs.memory`. Keys: `build`
+(26100, the default, or 14393), `ram_mib`, `capture` (default the scenario's
+last operation) and `containers`.
+
+- **Profiles.** `memory/profile` embeds one profile per build: the kernel
+  PDB's identity, its section table, and the size, member offsets and global
+  addresses the generator needs (`memory/profile/needs.go`), derived from the
+  public PDB. `tools/memprofile`, a module of its own, writes them from the
+  PDB (its own reader for the section header stream) and libvapour's table
+  of it; its test regenerates both and requires the committed files to
+  match. The gate now vets, tidies and tests that module too.
+- **Generator.** `memory/winmem` lays out the host at the capture time. The
+  kernel is a stub that claims the build (no Microsoft code). It writes
+  processes, threads, tokens, sessions, the kernel's process and module
+  lists, the object type table, handle tables (csrss.exe holds a handle to
+  each later process of its session), the id table, each process's page
+  tables, PEB, parameters, environment, loader lists and VADs, and the
+  control area and file object behind each image. Placement is drawn from
+  the image's own key.
+- **Validation.** The memory battery runs on both builds and on a product
+  run of the example. libvapour, Volatility 3, MemProcFS and cdb score 1.0
+  in every cell, against projection rules with evidence. The new kinds are
+  threads, address ranges, environment variables, handles, the loader-list
+  comparison, the process cross-view and pool-scanned processes. Open:
+  MemProcFS names no image VAD's file on these images (not scored), and cdb
+  is scored on `!process 0 0` only.
+- **Truth.** `memory.json` gains each process's regions, handles,
+  environment, current directory and its object's physical address, and
+  each thread's start addresses; its checks gain the regions' order, each
+  library's image region, distinct thread ids and handle values.
+
+### The host (generator version 9)
+
+Every run now happens on one modelled host, and the
+artefacts that record the same fact take it from that host rather than each
+drawing its own. One change moves bytes for an unchanged input, and it is the
+reason for the bump: a shortcut's machine id and volume serial are now the
+host's NetBIOS name and the host's volume serial for the target's drive. That
+changed the shortcuts in two examples, `playbook-malware-lifecycle` and
+`playbook-comprehensive-ransomware`, and their ledgers, answer keys and
+modelled bodyfiles with them. An event log's computer and the process that
+logs each event, and a prefetch file's volumes, come from the host too; no
+shipped example relied on their old defaults, so every other golden stayed
+byte-identical.
+
+### The host
+
+A manifest or playbook may describe the machine in a `host:` block: its
+operating system, name, domain, boot time, accounts, volumes, logon sessions
+and processes. Every key is optional, and without the block a run still has a
+Windows host whose name, boot time and volume serials come from the seed. The
+model is built before anything is written, with the system processes each
+operating system starts and those each logon starts (explorer.exe and
+userinit for a Windows desktop logon; sshd and the login shell for an ssh
+one). It keeps a machine's invariants:
+- no cycle of parents;
+- no child before its parent or after it exited;
+- no process outliving its logon;
+- no two running processes, or two live logons, with one id.
+A block that breaks one is refused at the key that breaks it.
+
+Artefacts name a process or logon by its id:
+- `process:` on a 4688, a prefetch file, a UserAssist entry and an audit
+  execve;
+- `logon:` on a 4624, a 1102, a login or logout record and an audit auth,
+  login or session_start.
+
+fsagen fills in what each records of it. A field the reference decides that is
+also given beside it is refused, so nothing in a scenario contradicts the
+model.
+
+Every run writes `host.json` beside the output, its digest in the run manifest
+as `host_sha256`. It holds the model, and for each artefact that took values
+from it:
+- the path;
+- the SHA-256 of what was written;
+- a witness per value: the record, the artefact's own name for the field, and
+  the entity and attribute it equals.
+
+The conformance suite's `TestHostCrossArtefact` runs every example and
+workshop and reads each witnessed value with a third-party parser:
+- Velocidex evtx, go-prefetch and regparser;
+- golnk;
+- its own utmp and audit.log decoders.
+
+It compares each value to `host.json`, and all of them agree.
+`TestHostCrossArtefactNoticesDisagreement` changes one value of `host.json` at
+a time and shows the check notices. `TestCheckNoticesEachInvariant` breaks
+each invariant of the model in turn and shows `Check` reports it.
+
+Two examples show the host: `playbook-host-session` (a Windows console logon
+whose processes appear in Security.evtx, prefetch, UserAssist and a shortcut)
+and `playbook-linux-ssh-session` (an ssh session in wtmp and audit.log). Bulk
+mode has no host: its files are independent samples.
+
+Version 9's goldens were recorded under `testdata/golden/v9/` on Windows 11
+and on Linux (WSL Ubuntu 24.04, go1.27.0): 42 golden subtests, 20 examples ×
+2, plus 2 bulk; `testdata/golden/v8/` went with it.
+
+### Memory images: the validation framework
+
+fsagen will write memory images. The checks for them come first, so every
+image is measured from its first byte. Nothing a run writes changes: the
+generator version and the goldens are untouched.
+
+The framework is a set of new packages:
+- **`memory/truth`.** `memory.json`, what an image holds: the kernel's
+  build and PDB, its base and page-table root, boot and capture time, the
+  containers with their SHA-256, and each process with its threads and loaded
+  libraries. `CheckProcesses` holds the invariants no running machine breaks,
+  and runs on the truth and on what every reader reports.
+- **`memory/listing`.** `structures.json`, the generator's record of its
+  address spaces, objects and stored pointers.
+- **`memory/memcheck`.** Reads an image against that listing and the truth:
+  - page tables: no 512-identical table, targets inside RAM, the kernel's
+    self-reference and entry counts, process spaces sharing the kernel half;
+  - the shared user data page and the processor start block;
+  - objects mapped and not overlapping;
+  - every pointer's value and target, and the back links of lists;
+  - pool headers;
+  - the kernel image's headers, debug record and exports.
+- **`memory/project`.** Each reader's projection, as embedded rules with
+  their evidence: libvapour, Volatility 3, MemProcFS and cdb.
+- **`memory/observe`.** Parsers for each reader's output.
+- **`memory/score`.** Scores what a reader shows against its projection, in
+  the oracle's categories: entities by key, and fields by value.
+
+`oracle.Category` gains `Finish`, so a scorer outside the oracle can complete
+its counts.
+
+The conformance suite proves the framework on the M1 spike's image: 17
+processes, in a raw image and a crash dump.
+- `TestMemoryStructure`: the image has no structural fault. That is 17 spaces,
+  275 objects and 1,038 pointers.
+- `TestMemoryBattery`: every reader present scores 1.0 on every category, in
+  every container it opens:
+
+  | Reader | Containers | Process fields scored |
+  | --- | --- | --- |
+  | libvapour | raw image, crash dump | 151 |
+  | Volatility 3 | raw image, crash dump | 134 |
+  | MemProcFS | raw image, crash dump | 96 |
+  | cdb | crash dump | 68 |
+
+  Each cell also scores the 17 processes. libvapour, Volatility 3 and
+  MemProcFS also score 30 libraries and 60 library fields.
+- `TestMemoryBatteryNoticesAWrongTruth`: six changes to the truth are each
+  caught in the category they belong to.
+- `TestMemoryBatteryNoticesADamagedImage`: an active-process link moved to skip
+  System is caught by the structural check, and libvapour's strict list walk
+  refuses the image.
+
+Each check also has unit tests that break each of its rules in turn: 33 for
+the structural check, 14 for the invariants, and others for the projection
+rules, the parsers and the scorer.
+
+The conformance module now requires libvapour v0.1.2. fsagen's own `go.mod`
+is unchanged.
+
+### The Recycle Bin and secure deletion
+
+Two additions for anti-forensics scenarios.
 
 - **`format: recycle_bin`** writes a Recycle Bin index file (`$I`), version 2
   (Windows 10 and 11) or 1 (Vista to 8.1), from a `recycle` block: the

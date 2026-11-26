@@ -1,0 +1,4 @@
+# input-sha256 2a0491ca0dae0f95ff150d2a7b9c8c009f32d038acda6f47b3d2f901d2120340
+{"event":"created","n":1,"at":"2026-03-11T09:08:00Z","object":4,"kind":"file","path":"Users/clerk/Downloads/InvoiceViewer.exe","size":2560,"sha256":"ec4e28d3b71327788831468a641abf2dd4512ed3a9084ff918c1fb3cfc96a21d","md5":"2f5a775221d75580c8546151580a6378","mitre":["T1204.002"]}
+{"event":"created","n":2,"at":"2026-03-11T09:40:00Z","object":9,"kind":"file","path":"Windows/System32/winevt/Logs/Security.evtx","size":69632,"sha256":"8b6d4d7fd24b7d3e5369b96516be39fc102d55a9f262fc8a7b51efd49a09d414","md5":"b22a261a59d447a508dd72f4729fa750"}
+{"event":"created","n":3,"at":"2026-03-11T09:40:00Z","object":11,"kind":"file","path":"Windows/Prefetch/CMD.EXE-0BD30981.pf","size":566,"sha256":"5b0694e1b54dae37bc7efa9f600c6695cd7bbad65090c2ae2b1cfe8771837276","md5":"e035acd4bcde69a6e7463e295b4a2e34"}

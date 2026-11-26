@@ -1,0 +1,104 @@
+# Volatility 3: windows.pslist, windows.cmdline and windows.dlllist, run with
+# the JSON renderer (-r json). Evidence for each rule is the M1 spike
+# (internal/memspike/REPORT.md) unless the rule says otherwise.
+reader: vol3
+containers: [raw, crashdump]
+kinds:
+  process:
+    key: [pid]
+    fields:
+      ppid: {shows: as-is}
+      name:
+        shows: stored-name
+        evidence: pslist's ImageFileName is _EPROCESS.ImageFileName, 15 bytes with a closing NUL, so a longer name shows its first 14 characters (fontdrvhost.ex).
+      create_time:
+        shows: as-is
+        resolution: 1us
+        evidence: the JSON renderer writes Python datetimes, which keep microseconds; a FILETIME's 100 ns remainder is cut.
+      exit_time:
+        shows: as-is
+        resolution: 1us
+        evidence: as create_time.
+      session: {shows: as-is}
+      threads: {shows: as-is}
+      object:
+        shows: address-48
+        evidence: pslist's Offset(V) is the virtual address without its sign extension, cut to 48 bits (0xffffd28a1234f040 shows as 0xd28a1234f040 on the spike).
+      wow64: {shows: as-is}
+      cmdline:
+        shows: as-is
+        when: user-space
+        evidence: cmdline reads the PEB's process parameters; a process with no user space has none to read.
+  library:
+    key: [pid, base]
+    fields:
+      size: {shows: as-is}
+      path: {shows: as-is}
+  # Tier T1 (plan M3): windows.threads, windows.envars, windows.vadinfo,
+  # windows.handles, windows.ldrmodules and windows.psscan. Evidence is the
+  # M3 battery on builds 14393 and 26100.
+  thread:
+    key: [pid, tid]
+    fields:
+      create_time:
+        shows: as-is
+        resolution: 1s
+        evidence: threads shows a thread's CreateTime in whole seconds (a thread created at 05:40:08.179 shows 05:40:08), unlike pslist's microseconds.
+      object:
+        shows: address-48
+        evidence: threads' Offset is the _ETHREAD's virtual address cut to 48 bits, as pslist's Offset(V).
+      start_address:
+        shows: address-48
+        evidence: threads shows StartAddress cut to 48 bits, as it shows Offset; a kernel thread's start (0xfffff80668bc5010) shows as 0xf80668bc5010.
+      win32_start_address:
+        shows: address-48
+        evidence: as start_address; every Win32 start is a user address, which the cut leaves alone.
+  variable:
+    key: [pid, name]
+    fields:
+      value: {shows: as-is}
+  region:
+    key: [pid, start]
+    fields:
+      end: {shows: as-is}
+      kind:
+        shows: never
+        evidence: vadinfo shows a VAD's tag and PrivateMemory flag, not its type.
+      protection: {shows: as-is}
+      tag: {shows: as-is}
+      path: {shows: as-is}
+      object: {shows: as-is}
+  handle:
+    key: [pid, value]
+    fields:
+      type: {shows: as-is}
+      access: {shows: as-is}
+      object:
+        shows: address-48
+        evidence: handles' Offset is the object body's address rebuilt from the entry's ObjectPointerBits shifted left by four, without the sign extension.
+      target_pid: {shows: as-is}
+  loader:
+    key: [pid, base]
+    fields:
+      in_load: {shows: as-is}
+      in_memory: {shows: as-is}
+      in_init: {shows: as-is}
+      mapped_path: {shows: as-is}
+  scanned:
+    key: [pid]
+    fields:
+      ppid: {shows: as-is}
+      name:
+        shows: stored-name
+        evidence: as pslist's ImageFileName.
+      create_time:
+        shows: as-is
+        resolution: 1us
+        evidence: as pslist's.
+      exit_time:
+        shows: as-is
+        resolution: 1us
+        evidence: as pslist's.
+      object:
+        shows: address-48
+        evidence: psscan's Offset(V) is the virtual address of the _EPROCESS it found, cut to 48 bits, not the physical offset it scanned.

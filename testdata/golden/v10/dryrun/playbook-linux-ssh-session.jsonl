@@ -1,0 +1,3 @@
+# input-sha256 51d72d4800da68738323cf02f3bf088c86836009d474887462aedee742abe757
+{"n":1,"src":"playbook-linux-ssh-session.yaml:54:9: step 1 action 1 [create]","at":"2026-03-11T22:45:00Z","action":"create","path":"var/log/wtmp","format":"utmp","times":{"atime":"2026-03-11T22:45:00Z","mtime":"2026-03-11T22:45:00Z","ctime":"2026-03-11T22:45:00Z","crtime":"2026-03-11T22:45:00Z"}}
+{"n":2,"src":"playbook-linux-ssh-session.yaml:63:9: step 1 action 2 [create]","at":"2026-03-11T22:45:00Z","action":"create","path":"var/log/audit/audit.log","mitre":["T1105"],"format":"auditd","times":{"atime":"2026-03-11T22:45:00Z","mtime":"2026-03-11T22:45:00Z","ctime":"2026-03-11T22:45:00Z","crtime":"2026-03-11T22:45:00Z"}}

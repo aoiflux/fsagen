@@ -17,29 +17,37 @@ import (
 // uses, and returns each record's event as JSON-shaped maps.
 func readVelocidex(t *testing.T, data []byte) []map[string]any {
 	t.Helper()
+	out, err := parseVelocidex(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+func parseVelocidex(data []byte) ([]map[string]any, error) {
 	chunks, err := evtx.GetChunks(bytes.NewReader(data))
 	if err != nil {
-		t.Fatalf("velocidex evtx: %v", err)
+		return nil, fmt.Errorf("velocidex evtx: %w", err)
 	}
 	var out []map[string]any
 	for _, c := range chunks {
 		records, err := c.Parse(0)
 		if err != nil {
-			t.Fatalf("velocidex evtx, chunk at %d: %v", c.Offset, err)
+			return nil, fmt.Errorf("velocidex evtx, chunk at %d: %w", c.Offset, err)
 		}
 		for _, r := range records {
 			b, err := json.Marshal(r.Event)
 			if err != nil {
-				t.Fatal(err)
+				return nil, err
 			}
 			var m map[string]any
 			if err := json.Unmarshal(b, &m); err != nil {
-				t.Fatal(err)
+				return nil, err
 			}
 			out = append(out, m["Event"].(map[string]any))
 		}
 	}
-	return out
+	return out, nil
 }
 
 // at walks a path of keys through nested maps.

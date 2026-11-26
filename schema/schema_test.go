@@ -185,6 +185,12 @@ func TestNestedDefsRefineRealFields(t *testing.T) {
 		"ArchiveSpec":        spec.ArchiveSpec{},
 		"EditSpec":           spec.EditSpec{},
 		"EditReplace":        spec.EditReplace{},
+		"HostSpec":           spec.HostSpec{},
+		"HostUser":           spec.HostUser{},
+		"HostVolume":         spec.HostVolume{},
+		"HostLogon":          spec.HostLogon{},
+		"HostProcess":        spec.HostProcess{},
+		"MemorySpec":         spec.MemorySpec{},
 	}
 
 	defs := map[string]any{}

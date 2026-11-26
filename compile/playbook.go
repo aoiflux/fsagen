@@ -28,7 +28,7 @@ type stepInfo struct {
 // compilePlaybook lowers a playbook into concrete operations with resolved
 // times, paths and content. Everything that can be checked without rendering
 // is checked first, so every mistake in a rejected playbook is reported.
-func compilePlaybook(file string, root *yaml.Node, p *spec.Playbook, opts Options, src *sandbox.Sources) ([]Op, bool, error) {
+func compilePlaybook(file string, root *yaml.Node, p *spec.Playbook, opts Options, src *sandbox.Sources) ([]Op, time.Time, bool, error) {
 	var errs ErrorList
 	rootKeys := mappingKeys(root)
 	fileRef := SourceRef{File: file, Line: root.Line, Col: root.Column}
@@ -48,11 +48,11 @@ func compilePlaybook(file string, root *yaml.Node, p *spec.Playbook, opts Option
 	actors := validateActors(file, root, p.Actors, &errs)
 	infos := validateSteps(file, root, p.Steps, actors, &errs)
 	if err := errs.err(); err != nil {
-		return nil, startNow, err
+		return nil, startTime, startNow, err
 	}
 
 	ops, err := generateOps(file, p, actors, infos, startTime, opts, src)
-	return ops, startNow, err
+	return ops, startTime, startNow, err
 }
 
 // validateActors indexes the actors by lower-cased name, reporting the ones
